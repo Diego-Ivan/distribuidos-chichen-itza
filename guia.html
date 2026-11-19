@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Panel administrativo para guías de tours virtuales" />
+    <title>RutaSagrada — Panel de guía</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="guide-app">
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="2" />
+        <rect x="14" y="3" width="7" height="7" rx="2" />
+        <rect x="3" y="14" width="7" height="7" rx="2" />
+        <rect x="14" y="14" width="7" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24">
+        <circle cx="6" cy="19" r="3" />
+        <circle cx="18" cy="5" r="3" />
+        <path d="M8.6 17.5C11 16 10 12 13 11s3-3 3-3" />
+      </symbol>
+      <symbol id="i-map" viewBox="0 0 24 24">
+        <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+        <path d="M9 3v15M15 6v15" />
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="6" rx="2" />
+        <rect x="3" y="14" width="18" height="6" rx="2" />
+        <path d="M7 7h.01M7 17h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+      </symbol>
+    </svg>
+    <input class="view-switch" type="radio" name="vista" id="v-resumen" checked />
+    <input class="view-switch" type="radio" name="vista" id="v-participantes" />
+    <input class="view-switch" type="radio" name="vista" id="v-tours" />
+    <input class="view-switch" type="radio" name="vista" id="v-zonas" />
+    <input class="view-switch" type="radio" name="vista" id="v-servidores" />
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#">
+          <span class="brand-mark"><i></i><i></i><i></i></span>
+          <span
+            ><b>Ruta<em>Sagrada</em></b
+            ><small>TOURS VIRTUALES</small></span
+          >
+        </a>
+        <nav aria-label="Navegación principal">
+          <label for="v-resumen"
+            ><svg><use href="#i-grid" /></svg><span>Resumen</span></label
+          >
+          <label for="v-participantes"
+            ><svg><use href="#i-users" /></svg><span>Participantes</span></label
+          >
+          <label for="v-tours"
+            ><svg><use href="#i-route" /></svg><span>Tours y avatares</span></label
+          >
+          <label for="v-zonas"
+            ><svg><use href="#i-map" /></svg><span>Zonas y accesos</span></label
+          >
+          <label for="v-servidores"
+            ><svg><use href="#i-server" /></svg><span>Red de servidores</span
+            ><i class="online-dot"></i
+          ></label>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-box">
+            <svg><use href="#i-shield" /></svg><b>Guía de operaciones</b>
+            <p>Consulta las reglas de acceso y los flujos de gestión.</p>
+            <a href="#participantes">Abrir guía →</a>
+          </div>
+          <div class="profile">
+            <span>AM</span>
+            <p><b>Alex Morgan</b><small>Administrador del sistema</small></p>
+            <a href="./index.html" class="logout-link" title="Cerrar sesión">Salir</a>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <small>CENTRO DE OPERACIONES</small>
+            <h1>RutaSagrada</h1>
+          </div>
+          <div class="header-tools">
+            <label class="search"
+              ><svg><use href="#i-search" /></svg><input type="search" placeholder="Buscar…"
+            /></label>
+            <span class="avatar">AM</span>
+          </div>
+        </header>
+        <section class="view resumen" id="resumen">
+          <div class="page-heading">
+            <div>
+              <span>VISTA GENERAL</span>
+              <h2>Resumen de operaciones</h2>
+              <p>Actividad en tiempo real de los tours virtuales de Chichén Itzá.</p>
+            </div>
+          </div>
+          <div class="stats">
+            <article>
+              <span class="stat-icon orange"
+                ><svg><use href="#i-users" /></svg
+              ></span>
+              <div><small>PARTICIPANTES ACTIVOS</small><b>48</b><em>+12% esta semana</em></div>
+            </article>
+            <article>
+              <span class="stat-icon green"
+                ><svg><use href="#i-route" /></svg
+              ></span>
+              <div><small>TOURS DE HOY</small><b>06</b><em>2 en vivo ahora</em></div>
+            </article>
+            <article>
+              <span class="stat-icon gold"
+                ><svg><use href="#i-map" /></svg
+              ></span>
+              <div><small>ZONAS EXPLORADAS</small><b>09</b><em>de 12 disponibles</em></div>
+            </article>
+            <article>
+              <span class="stat-icon blue"
+                ><svg><use href="#i-server" /></svg
+              ></span>
+              <div>
+                <small>ESTADO DE LA RED</small><b>99.8%</b><em>Todos los sistemas normales</em>
+              </div>
+            </article>
+          </div>
+
+          <div class="top-grid">
+            <article class="live-tour card">
+              <div class="tour-photo">
+                <img
+                  src="https://images.unsplash.com/photo-1668536842498-a3e78b98af72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=85&w=1400"
+                  alt="Pirámide de El Castillo en Chichén Itzá"
+                />
+                <span><i></i> TOUR EN VIVO</span>
+              </div>
+              <div class="tour-copy">
+                <small>EN CURSO · TOUR 0042</small>
+                <h3>Ecos de los mayas</h3>
+                <p>
+                  Explora los rituales, la astronomía y la arquitectura que dieron forma a una de
+                  las ciudades más extraordinarias del mundo.
+                </p>
+                <div class="tour-meta">
+                  <span
+                    ><svg><use href="#i-clock" /></svg>10:30 – 12:00</span
+                  ><span
+                    ><svg><use href="#i-map" /></svg>El Castillo</span
+                  >
+                </div>
+                <div class="tour-bottom">
+                  <div class="avatars"><i>SR</i><i>MC</i><i>ER</i><i>+15</i></div>
+                  <label for="v-tours">Supervisar tour →</label>
+                </div>
+              </div>
+            </article>
+
+            <article class="journey card">
+              <div class="card-title">
+                <div>
+                  <small>RECORRIDO EN VIVO</small>
+                  <h3>Progreso del tour</h3>
+                </div>
+                <b>62%</b>
+              </div>
+              <div class="elapsed">
+                <strong>54</strong><span>minutos<br />transcurridos</span>
+              </div>
+              <div class="progress"><i style="width: 62%"></i></div>
+              <ol class="route">
+                <li class="done">
+                  <i>✓</i>
+                  <div><b>Plaza de bienvenida</b><span>10:30</span></div>
+                </li>
+                <li class="active">
+                  <i></i>
+                  <div><b>El Castillo</b><span>Ahora · 24 min</span></div>
+                </li>
+                <li>
+                  <i></i>
+                  <div><b>Gran Juego de Pelota</b><span>Siguiente</span></div>
+                </li>
+                <li>
+                  <i></i>
+                  <div><b>Templo de los Guerreros</b><span>Parada final</span></div>
+                </li>
+              </ol>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="card chart-card">
+              <div class="card-title">
+                <div>
+                  <small>ACTIVIDAD DEL TOUR</small>
+                  <h3>Participación de los visitantes</h3>
+                </div>
+                <select>
+                  <option>Últimos 7 días</option>
+                  <option>Últimos 30 días</option>
+                </select>
+              </div>
+              <div class="bars" aria-label="Gráfica semanal de participación">
+                <div style="--h: 45%"><i></i><span>Lun</span></div>
+                <div style="--h: 68%"><i></i><span>Mar</span></div>
+                <div style="--h: 55%"><i></i><span>Mié</span></div>
+                <div style="--h: 78%"><i></i><span>Jue</span></div>
+                <div style="--h: 65%"><i></i><span>Vie</span></div>
+                <div style="--h: 88%"><i></i><span>Sáb</span></div>
+                <div style="--h: 95%"><i></i><span>Dom</span></div>
+              </div>
+            </article>
+            <article class="card guide-card">
+              <div class="card-title">
+                <div>
+                  <small>GUÍA DESTACADA</small>
+                  <h3>Este mes</h3>
+                </div>
+                <b>#1</b>
+              </div>
+              <div class="guide">
+                <span>SR</span>
+                <div><b>Sofía Ramírez</b><small>Guía cultural principal</small></div>
+              </div>
+              <div class="rating">
+                <span><b>4.9</b><small>VALORACIÓN</small></span>
+                <dl>
+                  <div>
+                    <dt>Tours realizados</dt>
+                    <dd>24</dd>
+                  </div>
+                  <div>
+                    <dt>Satisfacción</dt>
+                    <dd>98%</dd>
+                  </div>
+                  <div>
+                    <dt>Conocimiento</dt>
+                    <dd>96%</dd>
+                  </div>
+                </dl>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="view participantes" id="participantes">
+          <div class="page-heading">
+            <div>
+              <span>GESTIÓN DE INFORMACIÓN</span>
+              <h2>Participantes y roles</h2>
+              <p>
+                Agrega, consulta, modifica o elimina perfiles y controla los permisos del avatar.
+              </p>
+            </div>
+            <a class="primary" href="#nuevo-participante"
+              ><svg><use href="#i-plus" /></svg>Agregar participante</a
+            >
+          </div>
+          <div class="card table-card">
+            <div class="table-tools">
+              <label class="search"
+                ><svg><use href="#i-search" /></svg
+                ><input type="search" placeholder="Buscar participantes, roles o correo…" /></label
+              ><button>Filtrar</button><button>Exportar</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Participante</th>
+                    <th>Rol del avatar</th>
+                    <th>Zona actual</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span>SR</span>
+                        <p><b>Sofía Ramírez</b><small>sofia.r@ejemplo.com</small></p>
+                      </div>
+                    </td>
+                    <td><mark>Guía principal</mark></td>
+                    <td>El Castillo</td>
+                    <td><i class="status on"></i>En línea</td>
+                    <td>
+                      <div class="actions">
+                        <a href="#editar-participante" aria-label="Editar a Sofía"
+                          ><svg><use href="#i-edit" /></svg></a
+                        ><button aria-label="Eliminar a Sofía">
+                          <svg><use href="#i-trash" /></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span>MC</span>
+                        <p><b>Marcus Chen</b><small>marcus.c@ejemplo.com</small></p>
+                      </div>
+                    </td>
+                    <td><mark>Explorador</mark></td>
+                    <td>Gran Juego de Pelota</td>
+                    <td><i class="status tour"></i>En recorrido</td>
+                    <td>
+                      <div class="actions">
+                        <a href="#editar-participante"
+                          ><svg><use href="#i-edit" /></svg></a
+                        ><button>
+                          <svg><use href="#i-trash" /></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span>ER</span>
+                        <p><b>Elena Rossi</b><small>elena.r@ejemplo.com</small></p>
+                      </div>
+                    </td>
+                    <td><mark>Fotógrafa</mark></td>
+                    <td>El Castillo</td>
+                    <td><i class="status tour"></i>En recorrido</td>
+                    <td>
+                      <div class="actions">
+                        <a href="#editar-participante"
+                          ><svg><use href="#i-edit" /></svg></a
+                        ><button>
+                          <svg><use href="#i-trash" /></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span>NW</span>
+                        <p><b>Noah Williams</b><small>noah.w@ejemplo.com</small></p>
+                      </div>
+                    </td>
+                    <td><mark>Explorador</mark></td>
+                    <td>Templo de los Guerreros</td>
+                    <td><i class="status off"></i>Desconectado</td>
+                    <td>
+                      <div class="actions">
+                        <a href="#editar-participante"
+                          ><svg><use href="#i-edit" /></svg></a
+                        ><button>
+                          <svg><use href="#i-trash" /></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="person">
+                        <span>AT</span>
+                        <p><b>Ana Torres</b><small>ana.t@ejemplo.com</small></p>
+                      </div>
+                    </td>
+                    <td><mark>Guía asistente</mark></td>
+                    <td>Cenote Sagrado</td>
+                    <td><i class="status on"></i>En línea</td>
+                    <td>
+                      <div class="actions">
+                        <a href="#editar-participante"
+                          ><svg><use href="#i-edit" /></svg></a
+                        ><button>
+                          <svg><use href="#i-trash" /></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <footer>
+              Mostrando 5 de 48 participantes <span>Los datos del prototipo son ilustrativos</span>
+            </footer>
+          </div>
+        </section>
+        <section class="view tours">
+          <div class="page-heading">
+            <div>
+              <span>OPERACIONES DE EXPERIENCIA</span>
+              <h2>Tours y avatares</h2>
+              <p>Programa recorridos, asigna guías y supervisa cada experiencia virtual.</p>
+            </div>
+            <a class="primary" href="#nuevo-tour"
+              ><svg><use href="#i-plus" /></svg>Crear tour</a
+            >
+          </div>
+          <div class="tour-list">
+            <article>
+              <span class="tour-number live">01</span>
+              <div>
+                <small>EN VIVO AHORA</small>
+                <h3>Ecos de los mayas</h3>
+                <p>Guiado por Sofía Ramírez</p>
+              </div>
+              <dl>
+                <dt>HORARIO</dt>
+                <dd>10:30 – 12:00</dd>
+              </dl>
+              <dl>
+                <dt>GRUPO</dt>
+                <dd>18 participantes</dd>
+              </dl>
+              <div>
+                <div class="progress"><i style="width: 62%"></i></div>
+                <small>62% completado</small>
+              </div>
+              <a href="#">Supervisar</a>
+            </article>
+            <article>
+              <span class="tour-number">02</span>
+              <div>
+                <small>PRÓXIMO</small>
+                <h3>Arquitectura sagrada</h3>
+                <p>Guiado por Ana Torres</p>
+              </div>
+              <dl>
+                <dt>HORARIO</dt>
+                <dd>13:00 – 14:15</dd>
+              </dl>
+              <dl>
+                <dt>GRUPO</dt>
+                <dd>12 participantes</dd>
+              </dl>
+              <div>
+                <div class="progress"><i style="width: 0%"></i></div>
+                <small>Sin iniciar</small>
+              </div>
+              <a href="#">Gestionar</a>
+            </article>
+            <article>
+              <span class="tour-number gold">03</span>
+              <div>
+                <small>PRÓXIMO</small>
+                <h3>Crepúsculo en Kukulcán</h3>
+                <p>Guiado por Diego Morales</p>
+              </div>
+              <dl>
+                <dt>HORARIO</dt>
+                <dd>17:30 – 19:00</dd>
+              </dl>
+              <dl>
+                <dt>GRUPO</dt>
+                <dd>20 participantes</dd>
+              </dl>
+              <div>
+                <div class="progress"><i style="width: 0%"></i></div>
+                <small>Sin iniciar</small>
+              </div>
+              <a href="#">Gestionar</a>
+            </article>
+          </div>
+          <div class="info-note">
+            <svg><use href="#i-route" /></svg>
+            <div>
+              <b>Formulario de tour</b>
+              <p>
+                Incluye título, fecha, duración, capacidad, guía asignado, ruta, grupo, idioma,
+                región del servidor y opciones de accesibilidad.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section class="view zonas">
+          <div class="page-heading">
+            <div>
+              <span>CONTROL DE PERMISOS</span>
+              <h2>Zonas y accesos</h2>
+              <p>Define capacidad, disponibilidad y reglas de entrada basadas en roles.</p>
+            </div>
+            <a class="primary" href="#nueva-zona"
+              ><svg><use href="#i-plus" /></svg>Agregar zona</a
+            >
+          </div>
+          <div class="zone-grid">
+            <article>
+              <div class="zone-visual z1"><span>ZONA 01</span><i></i></div>
+              <div>
+                <h3>El Castillo</h3>
+                <p>
+                  <svg><use href="#i-shield" /></svg>Todos los participantes
+                </p>
+                <label><span>Ocupación actual</span><b>16 / 24</b></label>
+                <div class="progress"><i style="width: 67%"></i></div>
+                <a href="#nueva-zona">Editar permisos</a>
+              </div>
+            </article>
+            <article>
+              <div class="zone-visual z2"><span>ZONA 02</span><i></i></div>
+              <div>
+                <h3>Gran Juego de Pelota</h3>
+                <p>
+                  <svg><use href="#i-shield" /></svg>Grupos con guía
+                </p>
+                <label><span>Ocupación actual</span><b>9 / 18</b></label>
+                <div class="progress"><i style="width: 50%"></i></div>
+                <a href="#nueva-zona">Editar permisos</a>
+              </div>
+            </article>
+            <article>
+              <div class="zone-visual z3"><span>ZONA 03</span><i></i></div>
+              <div>
+                <h3>Templo de los Guerreros</h3>
+                <p>
+                  <svg><use href="#i-shield" /></svg>Nivel 2+
+                </p>
+                <label><span>Ocupación actual</span><b>6 / 12</b></label>
+                <div class="progress"><i style="width: 50%"></i></div>
+                <a href="#nueva-zona">Editar permisos</a>
+              </div>
+            </article>
+            <article>
+              <div class="zone-visual z4"><span>ZONA 04</span><i></i></div>
+              <div>
+                <h3>Cenote Sagrado</h3>
+                <p>
+                  <svg><use href="#i-shield" /></svg>Se requiere guía
+                </p>
+                <label><span>Ocupación actual</span><b>3 / 10</b></label>
+                <div class="progress"><i style="width: 30%"></i></div>
+                <a href="#nueva-zona">Editar permisos</a>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="view servidores">
+          <div class="page-heading">
+            <div>
+              <span>INFRAESTRUCTURA DISTRIBUIDA</span>
+              <h2>Red de servidores</h2>
+              <p>Supervisa conexiones, sincronización de avatares y tráfico regional.</p>
+            </div>
+            <button>Descargar informe</button>
+          </div>
+          <div class="network">
+            <div>
+              <i></i>
+              <p><b>4 regiones conectadas</b><small>Sincronización global activa</small></p>
+            </div>
+            <strong>99.8%<small>DISPONIBILIDAD</small></strong
+            ><strong>54 ms<small>LATENCIA PROM.</small></strong
+            ><strong>2,418<small>EVENTOS / MIN</small></strong>
+          </div>
+          <div class="server-grid">
+            <article>
+              <div class="server-head">
+                <svg><use href="#i-server" /></svg><span><i></i>Operativo</span>
+              </div>
+              <h3>Ciudad de México</h3>
+              <p>MX-CEN-01</p>
+              <dl>
+                <div>
+                  <dt>LATENCIA</dt>
+                  <dd>18 ms</dd>
+                </div>
+                <div>
+                  <dt>CARGA</dt>
+                  <dd>62%</dd>
+                </div>
+              </dl>
+              <div class="progress"><i style="width: 62%"></i></div>
+              <small>✓ Avatares sincronizados</small>
+            </article>
+            <article>
+              <div class="server-head">
+                <svg><use href="#i-server" /></svg><span><i></i>Operativo</span>
+              </div>
+              <h3>Miami</h3>
+              <p>US-EAST-04</p>
+              <dl>
+                <div>
+                  <dt>LATENCIA</dt>
+                  <dd>42 ms</dd>
+                </div>
+                <div>
+                  <dt>CARGA</dt>
+                  <dd>48%</dd>
+                </div>
+              </dl>
+              <div class="progress"><i style="width: 48%"></i></div>
+              <small>✓ Avatares sincronizados</small>
+            </article>
+            <article>
+              <div class="server-head">
+                <svg><use href="#i-server" /></svg><span class="warning"><i></i>Carga alta</span>
+              </div>
+              <h3>São Paulo</h3>
+              <p>BR-SOU-02</p>
+              <dl>
+                <div>
+                  <dt>LATENCIA</dt>
+                  <dd>67 ms</dd>
+                </div>
+                <div>
+                  <dt>CARGA</dt>
+                  <dd>76%</dd>
+                </div>
+              </dl>
+              <div class="progress warning"><i style="width: 76%"></i></div>
+              <small>✓ Avatares sincronizados</small>
+            </article>
+            <article>
+              <div class="server-head">
+                <svg><use href="#i-server" /></svg><span><i></i>Operativo</span>
+              </div>
+              <h3>Madrid</h3>
+              <p>EU-WEST-03</p>
+              <dl>
+                <div>
+                  <dt>LATENCIA</dt>
+                  <dd>91 ms</dd>
+                </div>
+                <div>
+                  <dt>CARGA</dt>
+                  <dd>34%</dd>
+                </div>
+              </dl>
+              <div class="progress"><i style="width: 34%"></i></div>
+              <small>✓ Avatares sincronizados</small>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="modal" id="nuevo-participante">
+      <a class="modal-bg" href="#participantes" aria-label="Cerrar"></a>
+      <form class="modal-card" action="#participantes">
+        <div class="modal-title">
+          <div>
+            <small>NUEVO REGISTRO</small>
+            <h2>Agregar participante</h2>
+          </div>
+          <a href="#participantes"
+            ><svg><use href="#i-close" /></svg
+          ></a>
+        </div>
+        <p>
+          Los datos crean un perfil de avatar vinculado. El rol determina sus acciones y accesos.
+        </p>
+        <label
+          >Nombre completo<input type="text" placeholder="p. ej., María López" required
+        /></label>
+        <label
+          >Correo electrónico<input type="email" placeholder="nombre@ejemplo.com" required
+        /></label>
+        <div class="field-row">
+          <label
+            >Rol del avatar<select>
+              <option>Explorador</option>
+              <option>Fotógrafo</option>
+              <option>Guía asistente</option>
+              <option>Guía principal</option>
+            </select></label
+          ><label
+            >Zona inicial<select>
+              <option>Plaza de bienvenida</option>
+              <option>El Castillo</option>
+              <option>Gran Juego de Pelota</option>
+              <option>Cenote Sagrado</option>
+            </select></label
+          >
+        </div>
+        <div class="permission">
+          <svg><use href="#i-shield" /></svg>
+          <p>
+            <b>Permisos basados en roles</b
+            ><span>Las reglas se aplicarán visualmente al guardar el formulario.</span>
+          </p>
+        </div>
+        <footer>
+          <a href="#participantes">Cancelar</a><button type="submit">Crear participante</button>
+        </footer>
+      </form>
+    </div>
+    <div class="modal" id="editar-participante">
+      <a class="modal-bg" href="#participantes" aria-label="Cerrar"></a>
+      <form class="modal-card" action="#participantes">
+        <div class="modal-title">
+          <div>
+            <small>MODIFICAR REGISTRO</small>
+            <h2>Editar participante</h2>
+          </div>
+          <a href="#participantes"
+            ><svg><use href="#i-close" /></svg
+          ></a>
+        </div>
+        <label>Nombre completo<input type="text" value="Sofía Ramírez" required /></label>
+        <label>Correo electrónico<input type="email" value="sofia.r@ejemplo.com" required /></label>
+        <div class="field-row">
+          <label
+            >Rol del avatar<select>
+              <option selected>Guía principal</option>
+              <option>Explorador</option>
+              <option>Fotógrafo</option>
+            </select></label
+          ><label
+            >Zona actual<select>
+              <option selected>El Castillo</option>
+              <option>Gran Juego de Pelota</option>
+            </select></label
+          >
+        </div>
+        <footer>
+          <a href="#participantes">Cancelar</a><button type="submit">Guardar cambios</button>
+        </footer>
+      </form>
+    </div>
+    <div class="modal" id="nuevo-tour">
+      <a class="modal-bg" href="#" aria-label="Cerrar"></a>
+      <form class="modal-card" action="#">
+        <div class="modal-title">
+          <div>
+            <small>NUEVO REGISTRO</small>
+            <h2>Crear tour</h2>
+          </div>
+          <a href="#"
+            ><svg><use href="#i-close" /></svg
+          ></a>
+        </div>
+        <div class="field-row">
+          <label>Título<input type="text" placeholder="Nombre del recorrido" required /></label
+          ><label>Fecha<input type="date" required /></label>
+        </div>
+        <div class="field-row">
+          <label
+            >Guía asignado<select>
+              <option>Sofía Ramírez</option>
+              <option>Ana Torres</option>
+            </select></label
+          ><label>Capacidad<input type="number" min="1" max="50" value="18" /></label>
+        </div>
+        <label
+          >Ruta principal<select>
+            <option>El Castillo → Gran Juego de Pelota</option>
+            <option>Templo de los Guerreros → Cenote</option>
+          </select></label
+        >
+        <footer><a href="#">Cancelar</a><button type="submit">Crear tour</button></footer>
+      </form>
+    </div>
+    <div class="modal" id="nueva-zona">
+      <a class="modal-bg" href="#" aria-label="Cerrar"></a>
+      <form class="modal-card" action="#">
+        <div class="modal-title">
+          <div>
+            <small>CONTROL DE ACCESO</small>
+            <h2>Configurar zona</h2>
+          </div>
+          <a href="#"
+            ><svg><use href="#i-close" /></svg
+          ></a>
+        </div>
+        <label
+          >Nombre de la zona<input type="text" placeholder="Nombre del área virtual" required
+        /></label>
+        <div class="field-row">
+          <label>Capacidad máxima<input type="number" min="1" value="20" /></label
+          ><label
+            >Acceso mínimo<select>
+              <option>Todos</option>
+              <option>Con guía</option>
+              <option>Guías únicamente</option>
+            </select></label
+          >
+        </div>
+        <label
+          >Estado<select>
+            <option>Disponible</option>
+            <option>Mantenimiento</option>
+            <option>Acceso restringido</option>
+          </select></label
+        >
+        <footer><a href="#">Cancelar</a><button type="submit">Guardar zona</button></footer>
+      </form>
+    </div>
+  </body>
+</html>

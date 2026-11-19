@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portal de tours virtuales para participantes" />
+    <title>RutaSagrada — Mi experiencia</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="participant-app">
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="2" />
+        <rect x="14" y="3" width="7" height="7" rx="2" />
+        <rect x="3" y="14" width="7" height="7" rx="2" />
+        <rect x="14" y="14" width="7" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24">
+        <circle cx="6" cy="19" r="3" />
+        <circle cx="18" cy="5" r="3" />
+        <path d="M8.6 17.5C11 16 10 12 13 11s3-3 3-3" />
+      </symbol>
+      <symbol id="i-map" viewBox="0 0 24 24">
+        <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+        <path d="M9 3v15M15 6v15" />
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="6" rx="2" />
+        <rect x="3" y="14" width="18" height="6" rx="2" />
+        <path d="M7 7h.01M7 17h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+      </symbol>
+    </svg>
+    <input class="view-switch" type="radio" name="vista" id="v-portal" checked />
+    <input class="view-switch" type="radio" name="vista" id="v-experiencia" />
+    <div class="app-shell">
+      <main>
+        <section class="view participant-portal">
+          <input class="portal-switch" type="radio" name="portal" id="portal-inicio" checked />
+          <input class="portal-switch" type="radio" name="portal" id="portal-tours" />
+          <input class="portal-switch" type="radio" name="portal" id="portal-perfil" />
+          <input class="portal-switch" type="radio" name="portal" id="portal-historial" />
+
+          <header class="portal-header">
+            <div class="portal-brand">
+              <span class="mini-mark"><i></i><i></i><i></i></span>
+              <b>Ruta<span>Sagrada</span></b>
+            </div>
+            <nav aria-label="Navegación del participante">
+              <label for="portal-inicio">Inicio</label>
+              <label for="portal-tours">Explorar tours</label>
+              <label for="portal-historial">Mi historial</label>
+              <label for="portal-perfil">Mi perfil</label>
+            </nav>
+            <div class="portal-account">
+              <span>AM</span>
+              <p><b>Alex Morgan</b><small>Explorador nivel 3</small></p>
+              <a href="./index.html">Salir</a>
+            </div>
+          </header>
+
+          <div class="portal-content">
+            <section class="portal-page portal-home">
+              <div class="portal-greeting">
+                <div>
+                  <span>BUENOS DÍAS, ALEX</span>
+                  <h1>¿A dónde quieres viajar hoy?</h1>
+                  <p>Continúa tu recorrido actual o descubre una nueva historia del mundo maya.</p>
+                </div>
+                <div class="explorer-level">
+                  <span>III</span>
+                  <p><b>Explorador nivel 3</b><small>240 puntos para el siguiente nivel</small></p>
+                </div>
+              </div>
+
+              <article class="continue-tour">
+                <img
+                  src="https://images.unsplash.com/photo-1676381514993-7a9885e81b11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=88&w=1600"
+                  alt="Pirámide de Kukulcán en Chichén Itzá"
+                />
+                <div class="continue-overlay"></div>
+                <span class="active-tour-label"><i></i>TOUR EN CURSO</span>
+                <div class="continue-copy">
+                  <small>CHICHÉN ITZÁ · GRUPO QUETZAL</small>
+                  <h2>Ecos de los mayas</h2>
+                  <p>
+                    Tu grupo está explorando El Castillo. Retoma el recorrido desde el punto donde
+                    lo dejaste.
+                  </p>
+                  <div class="continue-meta">
+                    <span
+                      ><svg><use href="#i-clock" /></svg>54 min restantes</span
+                    ><span
+                      ><svg><use href="#i-users" /></svg>18 participantes</span
+                    ><span
+                      ><svg><use href="#i-map" /></svg>El Castillo</span
+                    >
+                  </div>
+                  <div class="continue-progress">
+                    <div><i style="width: 62%"></i></div>
+                    <span>62% completado</span>
+                  </div>
+                  <label for="v-experiencia">Continuar tour <span>→</span></label>
+                </div>
+                <div class="current-guide">
+                  <span>SR<i></i></span>
+                  <p><small>TU GUÍA</small><b>Sofía Ramírez</b></p>
+                </div>
+              </article>
+
+              <div class="portal-section-head">
+                <div>
+                  <span>DESCUBRE MÁS</span>
+                  <h2>Próximas experiencias</h2>
+                </div>
+                <label for="portal-tours">Ver todos los tours →</label>
+              </div>
+              <div class="featured-tours">
+                <article>
+                  <div class="tour-thumb thumb-temple"><span>ARQUITECTURA</span><b>75 min</b></div>
+                  <div>
+                    <h3>Secretos del Templo de los Guerreros</h3>
+                    <p>Descubre columnas, relieves y ceremonias de la élite maya.</p>
+                    <footer>
+                      <span>Próximo: hoy, 15:00</span><label for="portal-tours">Ver detalles</label>
+                    </footer>
+                  </div>
+                </article>
+                <article>
+                  <div class="tour-thumb thumb-cenote">
+                    <span>NATURALEZA SAGRADA</span><b>60 min</b>
+                  </div>
+                  <div>
+                    <h3>El camino hacia el Cenote Sagrado</h3>
+                    <p>Conoce los rituales y relatos que rodean este lugar ceremonial.</p>
+                    <footer>
+                      <span>Próximo: mañana, 10:00</span
+                      ><label for="portal-tours">Ver detalles</label>
+                    </footer>
+                  </div>
+                </article>
+                <article>
+                  <div class="tour-thumb thumb-night"><span>ASTRONOMÍA</span><b>90 min</b></div>
+                  <div>
+                    <h3>El cielo nocturno de Kukulcán</h3>
+                    <p>Observa el firmamento desde la perspectiva de los astrónomos mayas.</p>
+                    <footer>
+                      <span>Próximo: viernes, 19:30</span
+                      ><label for="portal-tours">Ver detalles</label>
+                    </footer>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="portal-page portal-tours-page">
+              <div class="portal-page-title">
+                <div>
+                  <span>CATÁLOGO DE EXPERIENCIAS</span>
+                  <h1>Explora nuevos tours</h1>
+                  <p>Elige una fecha, conoce a tu guía y reserva tu lugar.</p>
+                </div>
+                <label class="portal-search"
+                  ><svg><use href="#i-search" /></svg
+                  ><input type="search" placeholder="Buscar experiencias…"
+                /></label>
+              </div>
+              <div class="tour-filters">
+                <button class="active">Todos</button><button>Arquitectura</button
+                ><button>Historia</button><button>Astronomía</button><button>Naturaleza</button>
+              </div>
+              <div class="catalog-grid">
+                <article>
+                  <div class="catalog-image catalog-one"><span>DESTACADO</span></div>
+                  <div class="catalog-body">
+                    <small>ARQUITECTURA · 75 MIN</small>
+                    <h2>Secretos del Templo de los Guerreros</h2>
+                    <p>
+                      Recorre el complejo de las Mil Columnas y descubre las ceremonias que dieron
+                      forma a este espacio.
+                    </p>
+                    <div class="catalog-guide">
+                      <span>AT</span>
+                      <p><b>Ana Torres</b><small>Guía cultural</small></p>
+                      <strong>4.8 ★</strong>
+                    </div>
+                    <div class="catalog-date">
+                      <span><b>HOY</b>15:00</span><span><b>LUGARES</b>8 disponibles</span>
+                    </div>
+                    <a href="#inscripcion-tour">Inscribirme</a>
+                  </div>
+                </article>
+                <article>
+                  <div class="catalog-image catalog-two"><span>NUEVO</span></div>
+                  <div class="catalog-body">
+                    <small>NATURALEZA · 60 MIN</small>
+                    <h2>El camino hacia el Cenote Sagrado</h2>
+                    <p>
+                      Explora la antigua calzada ceremonial y comprende la importancia espiritual
+                      del cenote.
+                    </p>
+                    <div class="catalog-guide">
+                      <span>DM</span>
+                      <p><b>Diego Morales</b><small>Arqueólogo y guía</small></p>
+                      <strong>4.9 ★</strong>
+                    </div>
+                    <div class="catalog-date">
+                      <span><b>MAÑANA</b>10:00</span><span><b>LUGARES</b>12 disponibles</span>
+                    </div>
+                    <a href="#inscripcion-tour">Inscribirme</a>
+                  </div>
+                </article>
+                <article>
+                  <div class="catalog-image catalog-three"><span>POPULAR</span></div>
+                  <div class="catalog-body">
+                    <small>ASTRONOMÍA · 90 MIN</small>
+                    <h2>El cielo nocturno de Kukulcán</h2>
+                    <p>
+                      Interpreta las estrellas, los ciclos celestes y la orientación de los
+                      edificios mayas.
+                    </p>
+                    <div class="catalog-guide">
+                      <span>SR</span>
+                      <p><b>Sofía Ramírez</b><small>Guía cultural</small></p>
+                      <strong>4.9 ★</strong>
+                    </div>
+                    <div class="catalog-date">
+                      <span><b>VIERNES</b>19:30</span><span><b>LUGARES</b>4 disponibles</span>
+                    </div>
+                    <a href="#inscripcion-tour">Inscribirme</a>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="portal-page portal-profile-page">
+              <div class="portal-page-title">
+                <div>
+                  <span>MI CUENTA</span>
+                  <h1>Perfil del explorador</h1>
+                  <p>Administra tu información, avatar y preferencias de accesibilidad.</p>
+                </div>
+              </div>
+              <div class="profile-layout">
+                <aside class="profile-summary">
+                  <div class="profile-avatar">AM<span></span></div>
+                  <h2>Alex Morgan</h2>
+                  <p>Explorador desde marzo de 2025</p>
+                  <div class="profile-level">
+                    <span>NIVEL 3</span>
+                    <div><i style="width: 68%"></i></div>
+                    <small>760 / 1,000 puntos</small>
+                  </div>
+                  <dl>
+                    <div>
+                      <dt>Tours completados</dt>
+                      <dd>8</dd>
+                    </div>
+                    <div>
+                      <dt>Hallazgos</dt>
+                      <dd>32</dd>
+                    </div>
+                    <div>
+                      <dt>Horas exploradas</dt>
+                      <dd>14.5</dd>
+                    </div>
+                  </dl>
+                </aside>
+                <form class="profile-form">
+                  <div class="form-heading">
+                    <h2>Información personal</h2>
+                    <button type="submit">Guardar cambios</button>
+                  </div>
+                  <div class="field-row">
+                    <label>Nombre<input type="text" value="Alex" /></label
+                    ><label>Apellido<input type="text" value="Morgan" /></label>
+                  </div>
+                  <label
+                    >Correo electrónico<input type="email" value="alex.morgan@ejemplo.com"
+                  /></label>
+                  <div class="field-row">
+                    <label
+                      >Idioma preferido<select>
+                        <option>Español</option>
+                        <option>English</option>
+                        <option>Português</option>
+                      </select></label
+                    ><label
+                      >Zona horaria<select>
+                        <option>Ciudad de México (GMT-6)</option>
+                        <option>Madrid (GMT+1)</option>
+                      </select></label
+                    >
+                  </div>
+                  <h3>Mi avatar</h3>
+                  <div class="avatar-options">
+                    <label
+                      ><input type="radio" name="avatar" checked /><span class="avatar-a"
+                        >AM</span
+                      ></label
+                    ><label
+                      ><input type="radio" name="avatar" /><span class="avatar-b">AM</span></label
+                    ><label
+                      ><input type="radio" name="avatar" /><span class="avatar-c">AM</span></label
+                    >
+                  </div>
+                  <h3>Accesibilidad</h3>
+                  <label class="setting"
+                    ><span
+                      ><b>Subtítulos automáticos</b
+                      ><small>Mostrar texto durante las narraciones del guía.</small></span
+                    ><input type="checkbox" checked /></label
+                  ><label class="setting"
+                    ><span
+                      ><b>Descripción de imágenes</b
+                      ><small
+                        >Incluir descripciones detalladas de los elementos visuales.</small
+                      ></span
+                    ><input type="checkbox"
+                  /></label>
+                </form>
+              </div>
+            </section>
+
+            <section class="portal-page portal-history-page">
+              <div class="portal-page-title">
+                <div>
+                  <span>MI ACTIVIDAD</span>
+                  <h1>Historial de recorridos</h1>
+                  <p>Revive tus experiencias y consulta los descubrimientos obtenidos.</p>
+                </div>
+                <button>Descargar constancias</button>
+              </div>
+              <div class="history-stats">
+                <article>
+                  <span>8</span>
+                  <p><b>Tours completados</b><small>2 este mes</small></p>
+                </article>
+                <article>
+                  <span>32</span>
+                  <p><b>Hallazgos</b><small>12 sitios únicos</small></p>
+                </article>
+                <article>
+                  <span>4.8</span>
+                  <p><b>Valoración promedio</b><small>Tu experiencia</small></p>
+                </article>
+              </div>
+              <div class="history-list">
+                <article>
+                  <div class="history-date">
+                    <b>18</b><span>MAY<br />2025</span>
+                  </div>
+                  <div class="history-icon">EI</div>
+                  <div>
+                    <small>CHICHÉN ITZÁ · 85 MIN</small>
+                    <h3>El ingenio de los astrónomos mayas</h3>
+                    <p>Guía: Sofía Ramírez · 6 hallazgos descubiertos</p>
+                  </div>
+                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
+                </article>
+                <article>
+                  <div class="history-date">
+                    <b>02</b><span>MAY<br />2025</span>
+                  </div>
+                  <div class="history-icon green">MV</div>
+                  <div>
+                    <small>UXMAL · 70 MIN</small>
+                    <h3>La Ruta Puuc y sus mascarones</h3>
+                    <p>Guía: Diego Morales · 4 hallazgos descubiertos</p>
+                  </div>
+                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
+                </article>
+                <article>
+                  <div class="history-date">
+                    <b>21</b><span>ABR<br />2025</span>
+                  </div>
+                  <div class="history-icon gold">CS</div>
+                  <div>
+                    <small>CHICHÉN ITZÁ · 60 MIN</small>
+                    <h3>El camino hacia el Cenote Sagrado</h3>
+                    <p>Guía: Ana Torres · 5 hallazgos descubiertos</p>
+                  </div>
+                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
+                </article>
+                <article>
+                  <div class="history-date">
+                    <b>09</b><span>ABR<br />2025</span>
+                  </div>
+                  <div class="history-icon dark">JP</div>
+                  <div>
+                    <small>CHICHÉN ITZÁ · 90 MIN</small>
+                    <h3>El gran Juego de Pelota</h3>
+                    <p>Guía: Sofía Ramírez · 3 hallazgos descubiertos</p>
+                  </div>
+                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
+                </article>
+              </div>
+            </section>
+          </div>
+        </section>
+        <section class="view experiencia">
+          <div class="visitor-welcome">
+            <div>
+              <span>TOUR 0042 · EN VIVO</span>
+              <h2>Bienvenido, Alex</h2>
+              <p>Estás explorando <b>Ecos de los mayas</b> con el grupo Quetzal.</p>
+            </div>
+            <div class="visitor-actions">
+              <span><i></i>Conexión estable</span>
+              <label for="v-portal">Volver a mi inicio</label>
+            </div>
+          </div>
+
+          <input class="tour-point-switch" type="radio" name="punto-tour" id="p-castillo" checked />
+          <input class="tour-point-switch" type="radio" name="punto-tour" id="p-observatorio" />
+          <input class="tour-point-switch" type="radio" name="punto-tour" id="p-serpiente" />
+
+          <div class="experience-layout">
+            <div class="immersive-column">
+              <article class="interactive-photo">
+                <img
+                  src="https://images.unsplash.com/photo-1676381514993-7a9885e81b11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=88&w=1600"
+                  alt="Vista interactiva de la pirámide de Kukulcán"
+                />
+                <div class="photo-shade"></div>
+                <div class="photo-top">
+                  <span><i></i>EL CASTILLO · VISTA 360°</span>
+                  <span>3 puntos por descubrir</span>
+                </div>
+                <label class="hotspot hs-castillo" for="p-castillo">
+                  <i>+</i><span>Templo de Kukulcán</span>
+                </label>
+                <label class="hotspot hs-observatorio" for="p-observatorio">
+                  <i>+</i><span>Orientación astronómica</span>
+                </label>
+                <label class="hotspot hs-serpiente" for="p-serpiente">
+                  <i>+</i><span>La serpiente emplumada</span>
+                </label>
+                <div class="photo-instruction">
+                  <svg><use href="#i-eye" /></svg>
+                  <p>
+                    <b>Explora la escena</b
+                    ><span>Selecciona los puntos para descubrir su historia.</span>
+                  </p>
+                </div>
+              </article>
+
+              <article class="discovery-card castillo-detail">
+                <span class="discovery-number">01</span>
+                <div>
+                  <small>DESCUBRIMIENTO</small>
+                  <h3>Templo de Kukulcán</h3>
+                  <p>
+                    La pirámide cuenta con 365 escalones, uno por cada día del año solar. Su diseño
+                    revela el profundo conocimiento matemático de los mayas.
+                  </p>
+                </div>
+                <button type="button">Escuchar relato <span>▶</span></button>
+              </article>
+              <article class="discovery-card observatorio-detail">
+                <span class="discovery-number">02</span>
+                <div>
+                  <small>ASTRONOMÍA MAYA</small>
+                  <h3>Una brújula de piedra</h3>
+                  <p>
+                    La estructura está alineada con eventos astronómicos. Durante los equinoccios,
+                    la luz y la sombra crean un extraordinario fenómeno visual.
+                  </p>
+                </div>
+                <button type="button">Escuchar relato <span>▶</span></button>
+              </article>
+              <article class="discovery-card serpiente-detail">
+                <span class="discovery-number">03</span>
+                <div>
+                  <small>SÍMBOLO SAGRADO</small>
+                  <h3>El descenso de Kukulcán</h3>
+                  <p>
+                    En el equinoccio, siete triángulos de luz forman el cuerpo de una serpiente que
+                    parece descender hacia la cabeza tallada en la base.
+                  </p>
+                </div>
+                <button type="button">Escuchar relato <span>▶</span></button>
+              </article>
+            </div>
+
+            <aside class="tour-side">
+              <article class="visitor-map card">
+                <div class="card-title">
+                  <div>
+                    <small>MAPA DEL RECORRIDO</small>
+                    <h3>Tu ubicación</h3>
+                  </div>
+                  <span>2 de 4</span>
+                </div>
+                <div class="map-canvas">
+                  <svg viewBox="0 0 360 250" aria-label="Mapa del recorrido del tour">
+                    <path
+                      class="map-road wide"
+                      d="M20 218C75 195 72 145 129 137s65-61 110-54 52-49 105-55"
+                    />
+                    <path
+                      class="map-road"
+                      d="M20 218C75 195 72 145 129 137s65-61 110-54 52-49 105-55"
+                    />
+                    <path
+                      class="map-path-secondary"
+                      d="M129 137c35 28 52 48 92 67M239 83c-18 45 25 64 56 85"
+                    />
+                    <rect
+                      x="72"
+                      y="165"
+                      width="48"
+                      height="28"
+                      rx="5"
+                      transform="rotate(-18 72 165)"
+                    />
+                    <rect
+                      x="204"
+                      y="98"
+                      width="55"
+                      height="37"
+                      rx="4"
+                      transform="rotate(12 204 98)"
+                    />
+                    <circle cx="24" cy="218" r="6" />
+                    <circle cx="130" cy="137" r="7" />
+                    <circle cx="239" cy="83" r="6" />
+                    <circle cx="343" cy="28" r="6" />
+                  </svg>
+                  <label class="map-pin pin-you" for="p-castillo"
+                    ><i></i><span>Estás aquí</span></label
+                  >
+                  <label class="map-pin pin-court" for="p-observatorio"
+                    ><i></i><span>Juego de Pelota</span></label
+                  >
+                  <label class="map-pin pin-temple" for="p-serpiente"
+                    ><i></i><span>Templo de Guerreros</span></label
+                  >
+                  <span class="map-start">INICIO</span><span class="map-end">FINAL</span>
+                </div>
+                <div class="map-legend">
+                  <span><i class="current"></i>Tu ubicación</span
+                  ><span><i></i>Próximas paradas</span>
+                </div>
+              </article>
+
+              <article class="group-card card">
+                <div class="card-title">
+                  <div>
+                    <small>TU GRUPO</small>
+                    <h3>Grupo Quetzal</h3>
+                  </div>
+                  <span class="live-label">EN VIVO</span>
+                </div>
+                <div class="guide-row">
+                  <span>SR<i></i></span>
+                  <p><b>Sofía Ramírez</b><small>Tu guía cultural</small></p>
+                  <button type="button">Mensaje</button>
+                </div>
+                <div class="group-members">
+                  <div class="avatars"><i>AM</i><i>MC</i><i>ER</i><i>+14</i></div>
+                  <span>18 exploradores conectados</span>
+                </div>
+              </article>
+
+              <article class="my-progress card">
+                <div class="card-title">
+                  <div>
+                    <small>MI RECORRIDO</small>
+                    <h3>Progreso personal</h3>
+                  </div>
+                  <b>62%</b>
+                </div>
+                <div class="progress"><i style="width: 62%"></i></div>
+                <div class="personal-stats">
+                  <div><b>3</b><span>hallazgos</span></div>
+                  <div><b>24</b><span>minutos</span></div>
+                  <div><b>2/4</b><span>zonas</span></div>
+                </div>
+              </article>
+            </aside>
+          </div>
+
+          <div class="visitor-route">
+            <div>
+              <small>RECORRIDO DE HOY</small>
+              <h3>Tu viaje por Chichén Itzá</h3>
+            </div>
+            <ol>
+              <li class="complete">
+                <i>✓</i><span><b>Plaza de bienvenida</b><small>Completado</small></span>
+              </li>
+              <li class="current">
+                <i>2</i><span><b>El Castillo</b><small>Explorando ahora</small></span>
+              </li>
+              <li>
+                <i>3</i><span><b>Gran Juego de Pelota</b><small>Siguiente parada</small></span>
+              </li>
+              <li>
+                <i>4</i><span><b>Templo de los Guerreros</b><small>Parada final</small></span>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div class="modal enrollment-modal" id="inscripcion-tour">
+      <a class="modal-bg" href="#" aria-label="Cerrar"></a>
+      <form class="modal-card" action="#">
+        <div class="modal-title">
+          <div>
+            <small>RESERVA DE EXPERIENCIA</small>
+            <h2>Inscribirme al tour</h2>
+          </div>
+          <a href="#"
+            ><svg><use href="#i-close" /></svg
+          ></a>
+        </div>
+        <div class="enrollment-tour">
+          <span>TS</span>
+          <div>
+            <small>ARQUITECTURA · 75 MIN</small>
+            <h3>Secretos del Templo de los Guerreros</h3>
+            <p>Hoy · 15:00 · Guía: Ana Torres</p>
+          </div>
+        </div>
+        <label
+          >Idioma del recorrido<select>
+            <option>Español</option>
+            <option>English</option>
+          </select></label
+        >
+        <label
+          >Modalidad del recorrido<select>
+            <option>Con guía</option>
+            <option>Sin guía</option>
+          </select></label
+        >
+        <label class="setting"
+          ><span
+            ><b>Recordatorio del tour</b
+            ><small>Recibir una notificación 15 minutos antes.</small></span
+          ><input type="checkbox" checked
+        /></label>
+        <div class="permission">
+          <svg><use href="#i-shield" /></svg>
+          <p>
+            <b>Tu lugar está disponible</b
+            ><span>Al confirmar, el tour aparecerá en tu pantalla de inicio.</span>
+          </p>
+        </div>
+        <footer>
+          <a href="#">Cancelar</a><button type="submit">Confirmar inscripción</button>
+        </footer>
+      </form>
+    </div>
+  </body>
+</html>

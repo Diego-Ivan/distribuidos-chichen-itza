@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Acceso para guías y participantes de RutaSagrada" />
+    <title>RutaSagrada — Iniciar sesión</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="auth-page">
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="2" />
+        <rect x="14" y="3" width="7" height="7" rx="2" />
+        <rect x="3" y="14" width="7" height="7" rx="2" />
+        <rect x="14" y="14" width="7" height="7" rx="2" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24">
+        <circle cx="6" cy="19" r="3" />
+        <circle cx="18" cy="5" r="3" />
+        <path d="M8.6 17.5C11 16 10 12 13 11s3-3 3-3" />
+      </symbol>
+      <symbol id="i-map" viewBox="0 0 24 24">
+        <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+        <path d="M9 3v15M15 6v15" />
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="6" rx="2" />
+        <rect x="3" y="14" width="18" height="6" rx="2" />
+        <path d="M7 7h.01M7 17h.01" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
+      </symbol>
+    </svg>
+    <input class="view-switch" type="radio" name="vista" id="v-login" checked />
+    <input class="role-switch" type="radio" name="rol" id="rol-participante" />
+    <input class="role-switch" type="radio" name="rol" id="rol-guia" />
+    <div class="app-shell">
+      <main>
+        <section class="view login-screen">
+          <div class="login-layout">
+            <div class="login-story">
+              <div class="login-brand">
+                <span class="brand-mark"><i></i><i></i><i></i></span>
+                <span
+                  ><b>Ruta<em>Sagrada</em></b
+                  ><small>EXPERIENCIAS VIRTUALES</small></span
+                >
+              </div>
+              <div class="story-copy">
+                <span>CHICHÉN ITZÁ · YUCATÁN</span>
+                <h1>La historia cobra vida en cada paso.</h1>
+                <p>
+                  Explora, aprende y conecta con una de las ciudades más extraordinarias del mundo
+                  maya.
+                </p>
+              </div>
+              <div class="story-status">
+                <span><i></i>Tour en vivo</span>
+                <p><b>Ecos de los mayas</b><small>18 exploradores conectados</small></p>
+              </div>
+              <small class="login-photo-credit">Fotografía de Cody McLain / Unsplash</small>
+            </div>
+            <div class="login-panel">
+              <div class="login-form">
+                <span class="login-eyebrow">BIENVENIDO A RUTASAGRADA</span>
+                <h2>Inicia sesión</h2>
+                <p>Selecciona tu perfil para acceder a las herramientas de tu experiencia.</p>
+
+                <fieldset class="role-picker">
+                  <legend>¿Cómo participarás hoy?</legend>
+                  <label for="rol-participante">
+                    <span
+                      ><svg><use href="#i-compass" /></svg
+                    ></span>
+                    <p>
+                      <b>Participante</b
+                      ><small>Explora el tour, descubre historias y consulta tu ubicación.</small>
+                    </p>
+                    <i></i>
+                  </label>
+                  <label for="rol-guia">
+                    <span
+                      ><svg><use href="#i-users" /></svg
+                    ></span>
+                    <p>
+                      <b>Guía</b
+                      ><small>Administra grupos, zonas y el progreso del recorrido.</small>
+                    </p>
+                    <i></i>
+                  </label>
+                </fieldset>
+
+                <div class="login-fields">
+                  <label
+                    >Correo electrónico<input
+                      type="email"
+                      placeholder="nombre@ejemplo.com"
+                      autocomplete="email"
+                      required
+                  /></label>
+                  <label
+                    >Contraseña<span
+                      ><input
+                        type="password"
+                        placeholder="Ingresa tu contraseña"
+                        autocomplete="current-password"
+                        required
+                      /><a href="#recuperar">¿La olvidaste?</a></span
+                    ></label
+                  >
+                </div>
+
+                <label class="remember"
+                  ><input type="checkbox" />
+                  <span>Recordar mi sesión en este dispositivo</span></label
+                >
+
+                <a class="login-submit continue-participant" href="./participante.html"
+                  >Entrar a mi cuenta <span>→</span></a
+                >
+                <a class="login-submit continue-guide" href="./guia.html"
+                  >Entrar al panel de guía <span>→</span></a
+                >
+
+                <div class="login-security">
+                  <svg><use href="#i-shield" /></svg
+                  ><span>Acceso protegido y sincronizado con la red global de RutaSagrada.</span>
+                </div>
+                <p class="login-help">
+                  ¿Necesitas ayuda? <a href="mailto:soporte@rutasagrada.mx">Contacta a soporte</a>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
