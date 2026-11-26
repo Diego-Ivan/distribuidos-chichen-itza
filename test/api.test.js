@@ -1,0 +1,313 @@
+import { env, exports } from 'cloudflare:workers';
+import { describe, expect, it } from 'vitest';
+
+const BASE = 'https://chichen-itza.test';
+const TOUR_GUIADO = '33333333-3333-4333-8333-000000000002'; // capacidad 20, guía Ana Torres
+const TOUR_CAPACIDAD_2 = '33333333-3333-4333-8333-000000000004'; // sin guía, capacidad 2
+const TOUR_COMPLETADO = '33333333-3333-4333-8333-000000000006';
+
+/**
+ * @param {string} ruta
+ * @param {{ method?: string, body?: unknown, cookie?: string, headers?: Record<string, string> }} [opciones]
+ */
+async function api(ruta, { method = 'GET', body, cookie, headers = {} } = {}) {
+  const res = await exports.default.fetch(
+    new Request(`${BASE}${ruta}`, {
+      method,
+      headers: {
+        // Como un navegador: las peticiones POST del mismo sitio incluyen Origin.
+        ...(method !== 'GET' ? { origin: BASE } : {}),
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        ...(cookie ? { cookie } : {}),
+        ...headers,
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    }),
+  );
+  const texto = await res.text();
+  return { res, status: res.status, json: texto ? JSON.parse(texto) : null };
+}
+
+/** @param {Response} res */
+const cookieDe = (res) => res.headers.get('set-cookie')?.split(';')[0] ?? '';
+
+let contador = 0;
+async function registrarNuevo(extra = {}) {
+  const correo = `prueba${Date.now()}${contador++}@ejemplo.com`;
+  const r = await api('/api/auth/register', {
+    method: 'POST',
+    body: { nombre: 'Prueba', apellido: 'Usuario', correo, password: 'secreto123', ...extra },
+  });
+  expect(r.status).toBe(201);
+  return { correo, cookie: cookieDe(r.res), participante: r.json.participante };
+}
+
+describe('autenticación', () => {
+  it('registro → me → logout → login', async () => {
+    const { correo, cookie, participante } = await registrarNuevo();
+    expect(participante.tipo).toBe('PARTICIPANTE');
+    expect(participante.avatar.iniciales).toBe('PU');
+    expect(JSON.stringify(participante)).not.toMatch(/password|hash/i);
+
+    const me = await api('/api/auth/me', { cookie });
+    expect(me.status).toBe(200);
+    expect(me.json.participante.correo).toBe(correo);
+
+    const salir = await api('/api/auth/logout', { method: 'POST', cookie });
+    expect(salir.status).toBe(204);
+    expect(salir.res.headers.get('set-cookie')).toMatch(/session=;.*Max-Age=0/i);
+
+    const login = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo: correo.toUpperCase(), password: 'secreto123', perfil: 'participante' },
+    });
+    expect(login.status).toBe(200);
+    expect(login.json.redirect).toBe('/participante.html');
+    expect(login.res.headers.get('set-cookie')).toMatch(/HttpOnly/i);
+    expect(login.res.headers.get('set-cookie')).toMatch(/SameSite=Lax/i);
+  });
+
+  it('la cookie con "recordar" dura 30 días', async () => {
+    const { correo } = await registrarNuevo();
+    const login = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo, password: 'secreto123', recordar: true },
+    });
+    expect(login.res.headers.get('set-cookie')).toMatch(/Max-Age=2592000/);
+  });
+
+  it('rechaza correos duplicados sin importar mayúsculas', async () => {
+    const { correo } = await registrarNuevo();
+    const r = await api('/api/auth/register', {
+      method: 'POST',
+      body: { nombre: 'Otra', apellido: 'Persona', correo: correo.toUpperCase(), password: 'secreto123' },
+    });
+    expect(r.status).toBe(409);
+    expect(r.json.error).toMatchObject({ code: 'CORREO_DUPLICADO', field: 'correo' });
+  });
+
+  it('valida los campos del registro', async () => {
+    const r = await api('/api/auth/register', {
+      method: 'POST',
+      body: { nombre: 'María', apellido: 'López', correo: 'maria.lopez', password: 'secreto123' },
+    });
+    expect(r.status).toBe(422);
+    expect(r.json.error.field).toBe('correo');
+
+    const corta = await api('/api/auth/register', {
+      method: 'POST',
+      body: { nombre: 'María', apellido: 'López', correo: 'maria2@ejemplo.com', password: '123' },
+    });
+    expect(corta.json.error).toMatchObject({ code: 'PASSWORD_DEBIL', field: 'password' });
+  });
+
+  it('responde igual ante contraseña incorrecta o correo inexistente', async () => {
+    const { correo } = await registrarNuevo();
+    const mala = await api('/api/auth/login', { method: 'POST', body: { correo, password: 'incorrecta' } });
+    const inexistente = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo: 'nadie@ejemplo.com', password: 'incorrecta' },
+    });
+    expect(mala.status).toBe(401);
+    expect(inexistente.status).toBe(401);
+    expect(mala.json).toEqual(inexistente.json);
+  });
+
+  it('impide entrar como guía con una cuenta de participante', async () => {
+    const { correo } = await registrarNuevo();
+    const r = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo, password: 'secreto123', perfil: 'guia' },
+    });
+    expect(r.status).toBe(403);
+    expect(r.json.error.code).toBe('PERFIL_NO_AUTORIZADO');
+  });
+
+  it('permite al guía sembrado entrar a su panel', async () => {
+    const r = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo: 'ana.torres@rutasagrada.mx', password: 'RutaSagrada2026', perfil: 'guia' },
+    });
+    expect(r.status).toBe(200);
+    expect(r.json.participante).toMatchObject({ tipo: 'GUIA', calificacionPromedio: 4.5 });
+    expect(r.json.redirect).toBe('/guia.html');
+  });
+
+  it('rechaza sesiones ausentes, alteradas o de cuentas dadas de baja', async () => {
+    expect((await api('/api/auth/me')).status).toBe(401);
+    expect((await api('/api/auth/me', { cookie: 'session=abc.def.ghi' })).status).toBe(401);
+
+    const { cookie, participante } = await registrarNuevo();
+    await env.DB.prepare('UPDATE participante SET activo = 0 WHERE id_participante = ?')
+      .bind(participante.idParticipante)
+      .run();
+    const me = await api('/api/auth/me', { cookie });
+    expect(me.status).toBe(401);
+    expect(me.json.error.code).toBe('SESION_INVALIDA');
+  });
+
+  it('bloquea peticiones de formulario de otro origen (CSRF) y cuerpos que no son JSON', async () => {
+    const res = await exports.default.fetch(
+      new Request(`${BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { origin: 'https://sitio-malicioso.example', 'content-type': 'application/x-www-form-urlencoded' },
+        body: 'correo=a%40b.com&password=x',
+      }),
+    );
+    expect(res.status).toBe(403);
+
+    // Un logout (POST sin cuerpo) desde otro sitio tampoco pasa.
+    const logoutAjeno = await exports.default.fetch(
+      new Request(`${BASE}/api/auth/logout`, { method: 'POST', headers: { origin: 'https://sitio-malicioso.example' } }),
+    );
+    expect(logoutAjeno.status).toBe(403);
+
+    const textoPlano = await exports.default.fetch(
+      new Request(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/xml' }, body: '<x/>' }),
+    );
+    expect(textoPlano.status).toBe(415);
+  });
+});
+
+describe('catálogo de tours', () => {
+  it('lista los tours abiertos con guía, calificación y lugares', async () => {
+    const r = await api('/api/tours');
+    expect(r.status).toBe(200);
+    const codigos = r.json.tours.map((t) => t.codigo);
+    expect(codigos).toContain('TOUR-0042');
+    expect(codigos).not.toContain('TOUR-0031'); // completado
+    const fechas = r.json.tours.map((t) => t.fechaHora);
+    expect([...fechas].sort()).toEqual(fechas);
+
+    const guerreros = r.json.tours.find((t) => t.codigo === 'TOUR-0042');
+    expect(guerreros.guia).toMatchObject({ nombre: 'Ana Torres', iniciales: 'AT', calificacionPromedio: 4.5 });
+    expect(guerreros.lugaresDisponibles).toBe(20);
+    expect(guerreros.inscrito).toBe(false);
+  });
+
+  it('filtra por categoría y búsqueda de texto (con comodines escapados)', async () => {
+    const astro = await api('/api/tours?categoria=Astronom%C3%ADa');
+    expect(astro.json.tours.map((t) => t.codigo)).toEqual(['TOUR-0045']);
+
+    const cenote = await api('/api/tours?q=cenote');
+    expect(cenote.json.tours.map((t) => t.codigo)).toEqual(['TOUR-0043']);
+
+    expect((await api('/api/tours?q=%25')).json.tours).toEqual([]);
+    expect((await api('/api/tours?categoria=Gastronom%C3%ADa')).status).toBe(422);
+  });
+
+  it('muestra el detalle con la ruta ordenada', async () => {
+    const r = await api(`/api/tours/${TOUR_GUIADO}`);
+    expect(r.status).toBe(200);
+    expect(r.json.tour.paradas.map((p) => p.zona.nombre)).toEqual(['Templo de los Guerreros', 'El Castillo']);
+    expect((await api('/api/tours/no-existe')).status).toBe(404);
+  });
+});
+
+describe('inscripción a tours', () => {
+  it('inscribe, marca el tour como inscrito y lo agrega a "mis inscripciones"', async () => {
+    const { cookie } = await registrarNuevo();
+    const antes = (await api('/api/tours')).json.tours.find((t) => t.idTour === TOUR_GUIADO).lugaresDisponibles;
+
+    const r = await api(`/api/tours/${TOUR_GUIADO}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'en', modalidad: 'CON_GUIA', recordatorioActivo: false },
+    });
+    expect(r.status).toBe(201);
+    expect(r.json.inscripcion).toMatchObject({ idioma: 'en', modalidad: 'CON_GUIA', recordatorioActivo: false });
+    expect(r.json.lugaresDisponibles).toBe(antes - 1);
+
+    const catalogo = (await api('/api/tours', { cookie })).json.tours.find((t) => t.idTour === TOUR_GUIADO);
+    expect(catalogo.inscrito).toBe(true);
+
+    const mias = await api('/api/me/inscripciones', { cookie });
+    expect(mias.json.inscripciones.map((i) => i.tour.idTour)).toEqual([TOUR_GUIADO]);
+
+    const otraVez = await api(`/api/tours/${TOUR_GUIADO}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+    expect(otraVez.status).toBe(409);
+    expect(otraVez.json.error.code).toBe('YA_INSCRITO');
+  });
+
+  it('exige sesión', async () => {
+    const r = await api(`/api/tours/${TOUR_GUIADO}/inscripciones`, {
+      method: 'POST',
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+    expect(r.status).toBe(401);
+  });
+
+  it('valida modalidad, idioma y estado del tour', async () => {
+    const { cookie } = await registrarNuevo();
+    const sinGuia = await api(`/api/tours/${TOUR_CAPACIDAD_2}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+    expect(sinGuia.status).toBe(422);
+    expect(sinGuia.json.error).toMatchObject({ code: 'MODALIDAD_SIN_GUIA', field: 'modalidad' });
+
+    const idioma = await api(`/api/tours/${TOUR_GUIADO}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'fr', modalidad: 'CON_GUIA' },
+    });
+    expect(idioma.json.error.field).toBe('idioma');
+
+    const completado = await api(`/api/tours/${TOUR_COMPLETADO}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+    expect(completado.json.error.code).toBe('TOUR_COMPLETADO');
+  });
+
+  it('impide al guía inscribirse a su propio tour', async () => {
+    const login = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo: 'ana.torres@rutasagrada.mx', password: 'RutaSagrada2026' },
+    });
+    const r = await api(`/api/tours/${TOUR_GUIADO}/inscripciones`, {
+      method: 'POST',
+      cookie: cookieDe(login.res),
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+    expect(r.json.error.code).toBe('GUIA_DEL_TOUR');
+  });
+
+  it('ante peticiones simultáneas nunca excede la capacidad', async () => {
+    // Se crea un tour de capacidad 2 sólo para esta prueba.
+    const idTour = crypto.randomUUID();
+    await env.DB.prepare(
+      `INSERT INTO tour (id_tour, codigo, titulo, categoria, fecha_hora, duracion_min, capacidad, nombre_grupo)
+       VALUES (?, ?, 'Tour concurrente', 'Historia', '2026-12-20T15:00:00Z', 30, 2, 'Grupo Carrera')`,
+    )
+      .bind(idTour, `TOUR-C${contador++}`)
+      .run();
+
+    const cuentas = await Promise.all(Array.from({ length: 6 }, () => registrarNuevo()));
+    const respuestas = await Promise.all(
+      cuentas.map(({ cookie }) =>
+        api(`/api/tours/${idTour}/inscripciones`, {
+          method: 'POST',
+          cookie,
+          body: { idioma: 'es', modalidad: 'SIN_GUIA' },
+        }),
+      ),
+    );
+
+    const exitos = respuestas.filter((r) => r.status === 201);
+    const llenos = respuestas.filter((r) => r.json?.error?.code === 'TOUR_LLENO');
+    expect(exitos).toHaveLength(2);
+    expect(llenos).toHaveLength(4);
+
+    const { total } = await env.DB.prepare('SELECT COUNT(*) AS total FROM inscripcion WHERE id_tour = ?')
+      .bind(idTour)
+      .first();
+    expect(total).toBe(2);
+  });
+});

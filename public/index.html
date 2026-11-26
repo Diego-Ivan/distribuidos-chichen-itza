@@ -93,7 +93,7 @@
               <small class="login-photo-credit">Fotografía de Cody McLain / Unsplash</small>
             </div>
             <div class="login-panel">
-              <div class="login-form">
+              <form class="login-form" id="login-form" novalidate>
                 <span class="login-eyebrow">BIENVENIDO A RUTASAGRADA</span>
                 <h2>Inicia sesión</h2>
                 <p>Selecciona tu perfil para acceder a las herramientas de tu experiencia.</p>
@@ -122,10 +122,13 @@
                   </label>
                 </fieldset>
 
+                <p class="form-error" role="alert" hidden></p>
+
                 <div class="login-fields">
                   <label
                     >Correo electrónico<input
                       type="email"
+                      name="correo"
                       placeholder="nombre@ejemplo.com"
                       autocomplete="email"
                       required
@@ -134,6 +137,7 @@
                     >Contraseña<span
                       ><input
                         type="password"
+                        name="password"
                         placeholder="Ingresa tu contraseña"
                         autocomplete="current-password"
                         required
@@ -143,29 +147,94 @@
                 </div>
 
                 <label class="remember"
-                  ><input type="checkbox" />
+                  ><input type="checkbox" name="recordar" />
                   <span>Recordar mi sesión en este dispositivo</span></label
                 >
 
-                <a class="login-submit continue-participant" href="./participante.html"
-                  >Entrar a mi cuenta <span>→</span></a
-                >
-                <a class="login-submit continue-guide" href="./guia.html"
-                  >Entrar al panel de guía <span>→</span></a
-                >
+                <button type="submit" class="login-submit continue-participant">
+                  Entrar a mi cuenta <span aria-hidden="true">→</span>
+                </button>
+                <button type="submit" class="login-submit continue-guide">
+                  Entrar al panel de guía <span aria-hidden="true">→</span>
+                </button>
 
                 <div class="login-security">
                   <svg><use href="#i-shield" /></svg
                   ><span>Acceso protegido y sincronizado con la red global de RutaSagrada.</span>
                 </div>
                 <p class="login-help">
+                  ¿Aún no tienes cuenta? <a href="#registro">Crea una cuenta</a>
+                </p>
+                <p class="login-help login-help-secondary">
                   ¿Necesitas ayuda? <a href="mailto:soporte@rutasagrada.mx">Contacta a soporte</a>
                 </p>
-              </div>
+              </form>
+
+              <form class="login-form" id="registro-form" novalidate hidden>
+                <span class="login-eyebrow">ÚNETE A RUTASAGRADA</span>
+                <h2>Crea tu cuenta</h2>
+                <p>Regístrate como participante para reservar tu lugar en los recorridos virtuales.</p>
+
+                <p class="form-error" role="alert" hidden></p>
+
+                <div class="login-fields">
+                  <div class="field-row">
+                    <label
+                      >Nombre<input
+                        type="text"
+                        name="nombre"
+                        autocomplete="given-name"
+                        maxlength="60"
+                        required
+                    /></label>
+                    <label
+                      >Apellido<input
+                        type="text"
+                        name="apellido"
+                        autocomplete="family-name"
+                        maxlength="60"
+                        required
+                    /></label>
+                  </div>
+                  <label
+                    >Correo electrónico<input
+                      type="email"
+                      name="correo"
+                      placeholder="nombre@ejemplo.com"
+                      autocomplete="email"
+                      required
+                  /></label>
+                  <label
+                    >Contraseña<input
+                      type="password"
+                      name="password"
+                      autocomplete="new-password"
+                      minlength="8"
+                      maxlength="128"
+                      aria-describedby="password-ayuda"
+                      required
+                    /><small class="field-hint" id="password-ayuda">Mínimo 8 caracteres.</small></label
+                  >
+                  <label
+                    >Idioma preferido<select name="idioma">
+                      <option value="es">Español</option>
+                      <option value="en">English</option>
+                    </select></label
+                  >
+                </div>
+
+                <button type="submit" class="login-submit register-submit">
+                  Crear cuenta <span aria-hidden="true">→</span>
+                </button>
+                <p class="login-help">¿Ya tienes cuenta? <a href="#acceso">Inicia sesión</a></p>
+              </form>
             </div>
           </div>
         </section>
       </main>
     </div>
+    <script src="/vendor/jquery.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/login.js"></script>
   </body>
 </html>

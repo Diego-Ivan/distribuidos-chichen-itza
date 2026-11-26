@@ -1,0 +1,23 @@
+{
+  "name": "chichen-itza",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply chichen-itza-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply chichen-itza-db --remote",
+    "test": "vitest run",
+    "vendor": "cp node_modules/jquery/dist/jquery.min.js public/vendor/jquery.min.js"
+  },
+  "dependencies": {
+    "hono": "^4.13.22"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.9.2",
+    "jquery": "^4.1.0",
+    "vitest": "~4.1.0",
+    "wrangler": "^4.168.0"
+  }
+}

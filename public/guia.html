@@ -102,9 +102,9 @@
             <a href="#participantes">Abrir guía →</a>
           </div>
           <div class="profile">
-            <span>AM</span>
-            <p><b>Alex Morgan</b><small>Administrador del sistema</small></p>
-            <a href="./index.html" class="logout-link" title="Cerrar sesión">Salir</a>
+            <span data-cuenta="iniciales" aria-hidden="true">··</span>
+            <p><b data-cuenta="nombre">Cargando…</b><small data-cuenta="especialidad"></small></p>
+            <a href="/" class="logout-link" title="Cerrar sesión" data-accion="salir">Salir</a>
           </div>
         </div>
       </aside>
@@ -814,5 +814,8 @@
         <footer><a href="#">Cancelar</a><button type="submit">Guardar zona</button></footer>
       </form>
     </div>
+    <script src="/vendor/jquery.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/guia.js"></script>
   </body>
 </html>

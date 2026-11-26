@@ -3755,3 +3755,113 @@ mark {
     height: 210px;
   }
 }
+
+/* ── Estados conectados a la API (Actividad 7) ─────────────────────────── */
+button.login-submit {
+  border: 0;
+  font-family: inherit;
+}
+button.login-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+.register-submit {
+  display: flex;
+}
+.login-help-secondary {
+  margin-top: 8px !important;
+}
+.login-fields .field-row {
+  margin-top: 12px;
+}
+.login-fields .field-row > label {
+  display: block;
+  color: #4f5955;
+  font-size: 9px;
+  font-weight: 700;
+}
+.login-fields select {
+  width: 100%;
+  height: 42px;
+  margin-top: 6px;
+  padding: 0 11px;
+  border: 1px solid #dcd7ce;
+  border-radius: 6px;
+  outline: 0;
+  background: white;
+  color: var(--ink);
+  font-size: 10px;
+}
+.login-fields select:focus {
+  border-color: #66897b;
+  box-shadow: 0 0 0 3px #45716017;
+}
+.login-fields [aria-invalid="true"],
+.modal-card [aria-invalid="true"] {
+  border-color: #b3412b;
+  box-shadow: 0 0 0 3px #b3412b1f;
+}
+.field-error,
+.field-hint {
+  display: block;
+  margin-top: 5px;
+  font-size: 8px;
+}
+.field-error {
+  color: #a3381f;
+  font-weight: 600;
+}
+.field-hint {
+  color: #7d8580;
+  font-weight: 500;
+}
+.form-error {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #f8e6df;
+  color: #8c3219;
+  font-size: 9px;
+  font-weight: 600;
+}
+.permission.is-error {
+  background: #f8e6df;
+  color: #8c3219;
+}
+.permission.is-error span {
+  color: #8c3219;
+}
+.permission.is-success {
+  background: #dcebe3;
+  color: #24553f;
+}
+.modal-card footer button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.catalog-body > a.is-enrolled,
+.catalog-body > a[aria-disabled="true"] {
+  border-color: #c9d8d0;
+  background: #e8efeb;
+  color: #416457;
+  pointer-events: none;
+}
+.catalog-empty,
+.featured-empty {
+  grid-column: 1 / -1;
+  padding: 36px 20px;
+  border: 1px dashed #d5cfc4;
+  border-radius: 10px;
+  color: #7b827e;
+  font-size: 10px;
+  text-align: center;
+}
+.featured-empty label {
+  color: #a2573b;
+  font-weight: 700;
+  cursor: pointer;
+}
+.catalog-grid[aria-busy="true"] {
+  opacity: 0.55;
+}
