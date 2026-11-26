@@ -376,9 +376,9 @@
         <section class="view experiencia">
           <div class="visitor-welcome">
             <div>
-              <span>TOUR 0042 · EN VIVO</span>
+              <span data-recorrido="encabezado">EN VIVO</span>
               <h2 data-cuenta="bienvenida">Bienvenido</h2>
-              <p>Estás explorando <b>Ecos de los mayas</b> con el grupo Quetzal.</p>
+              <p data-recorrido="descripcion">Cargando tu recorrido…</p>
             </div>
             <div class="visitor-actions">
               <span><i></i>Conexión estable</span>
@@ -544,13 +544,13 @@
                     <small>MI RECORRIDO</small>
                     <h3>Progreso personal</h3>
                   </div>
-                  <b>62%</b>
+                  <b data-recorrido="progreso">0%</b>
                 </div>
-                <div class="progress"><i style="width: 62%"></i></div>
+                <div class="progress" data-recorrido="barra"><i style="width: 0%"></i></div>
                 <div class="personal-stats">
                   <div><b>3</b><span>hallazgos</span></div>
                   <div><b>24</b><span>minutos</span></div>
-                  <div><b>2/4</b><span>zonas</span></div>
+                  <div><b data-recorrido="paradas">0/0</b><span>paradas</span></div>
                 </div>
               </article>
             </aside>
@@ -561,20 +561,14 @@
               <small>RECORRIDO DE HOY</small>
               <h3>Tu viaje por Chichén Itzá</h3>
             </div>
-            <ol>
-              <li class="complete">
-                <i>✓</i><span><b>Plaza de bienvenida</b><small>Completado</small></span>
-              </li>
-              <li class="current">
-                <i>2</i><span><b>El Castillo</b><small>Explorando ahora</small></span>
-              </li>
-              <li>
-                <i>3</i><span><b>Gran Juego de Pelota</b><small>Siguiente parada</small></span>
-              </li>
-              <li>
-                <i>4</i><span><b>Templo de los Guerreros</b><small>Parada final</small></span>
-              </li>
-            </ol>
+            <ol id="ruta-paradas" aria-label="Paradas del recorrido"></ol>
+            <div class="route-actions">
+              <button type="button" class="route-next" data-accion="siguiente-parada" hidden>
+                <span data-campo="texto">Ir a la siguiente parada</span>
+                <span data-campo="icono" aria-hidden="true">→</span>
+              </button>
+              <p class="route-status" role="status"></p>
+            </div>
           </div>
         </section>
       </main>

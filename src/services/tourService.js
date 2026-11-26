@@ -2,7 +2,7 @@
  * Casos de uso del catálogo de tours y de las inscripciones.
  */
 import { CategoriaTour, assertEnum } from '../model/enums.js';
-import { NotFoundError } from '../model/errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../model/errors.js';
 import * as v from '../model/validacion.js';
 import * as inscripcionRepo from '../repo/inscripcionRepo.js';
 import * as tourRepo from '../repo/tourRepo.js';
@@ -78,4 +78,72 @@ export async function inscribir(db, sesion, idTour, datos) {
 export async function misInscripciones(db, sesion) {
   const participante = await obtenerCuentaActiva(db, sesion.sub);
   return inscripcionRepo.listarPorAvatar(db, participante.avatar);
+}
+
+/**
+ * Vista del recorrido en vivo: la inscripción, el tour con su ruta y la siguiente parada.
+ * @param {import('../model/Inscripcion.js').Inscripcion} inscripcion
+ */
+export function recorridoJSON(inscripcion) {
+  const siguiente = inscripcion.siguienteParada();
+  return {
+    inscripcion: inscripcion.toJSON(),
+    tour: inscripcion.tour.toJSON(),
+    siguiente: siguiente ? siguiente.toJSON() : null,
+  };
+}
+
+/**
+ * @param {D1Database} db
+ * @param {import('../model/Participante.js').Participante} participante
+ * @param {string} idTour
+ */
+async function cargarRecorrido(db, participante, idTour) {
+  const tour = await tourRepo.buscarPorId(db, idTourValido(idTour));
+  if (!tour) throw new NotFoundError('TOUR_NO_ENCONTRADO', 'El tour no existe.');
+  const inscripcion = await inscripcionRepo.buscarDelAvatar(db, participante.avatar, tour);
+  if (!inscripcion) throw new NotFoundError('NO_INSCRITO', 'No estás inscrito en este tour.');
+  return inscripcion;
+}
+
+/**
+ * Recorrido del tour en vivo en el que participa el usuario, o null si no hay ninguno.
+ * @param {D1Database} db
+ * @param {import('../security/session.js').ClaimsSesion} sesion
+ */
+export async function recorridoEnVivo(db, sesion) {
+  const participante = await obtenerCuentaActiva(db, sesion.sub);
+  const idTour = await inscripcionRepo.tourEnVivoDelAvatar(db, participante.avatar.idAvatar);
+  return idTour ? cargarRecorrido(db, participante, idTour) : null;
+}
+
+/**
+ * Avanza a la siguiente parada (botón «Ir a la siguiente parada»).
+ * El cliente envía la parada en la que cree estar; si no coincide con la guardada
+ * (otra pestaña ya avanzó), se responde 409 en lugar de saltarse una parada.
+ *
+ * @param {D1Database} db
+ * @param {import('../security/session.js').ClaimsSesion} sesion
+ * @param {string} idTour
+ * @param {Record<string, unknown>} datos  { paradaActual: number | null }
+ */
+export async function avanzarParada(db, sesion, idTour, datos) {
+  const esperada = datos.paradaActual;
+  if (esperada !== undefined && esperada !== null && !Number.isInteger(esperada)) {
+    throw new ValidationError('VALOR_INVALIDO', 'paradaActual debe ser un entero o null.', 'paradaActual');
+  }
+  const participante = await obtenerCuentaActiva(db, sesion.sub);
+  const inscripcion = await cargarRecorrido(db, participante, idTour);
+
+  const paradaAnterior = inscripcion.paradaActual;
+  if (esperada !== undefined && esperada !== paradaAnterior) {
+    throw new ConflictError(
+      'RECORRIDO_DESACTUALIZADO',
+      'Tu recorrido avanzó desde otra pestaña o dispositivo. Actualizamos tu posición.',
+    );
+  }
+  const versionAvatarAnterior = participante.avatar.versionEstado;
+  inscripcion.avanzar();
+  await inscripcionRepo.guardarAvance(db, inscripcion, { paradaAnterior, versionAvatarAnterior });
+  return inscripcion;
 }

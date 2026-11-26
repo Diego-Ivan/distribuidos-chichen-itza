@@ -199,3 +199,54 @@ describe('ZonaGeografica y ParadaRuta', () => {
     expect(() => t.agregarParada(new ParadaRuta({ orden: 1, zona: zona() }))).toThrow(ConflictError);
   });
 });
+
+describe('Inscripcion.avanzar() — «Ir a la siguiente parada»', () => {
+  const zona = (idZona, extra = {}) =>
+    new ZonaGeografica({ idZona, nombre: `Zona ${idZona}`, capacidadMax: 10, ...extra });
+
+  function tourEnVivo({ conGuia = true, zonas = [zona(1), zona(2), zona(3)] } = {}) {
+    const t = nuevoTour({ estado: EstadoTour.EN_VIVO, capacidad: 5 });
+    zonas.forEach((z, i) => t.agregarParada(new ParadaRuta({ orden: i + 1, zona: z })));
+    if (conGuia) t.asignarGuia(nuevoGuia());
+    return t;
+  }
+
+  it('recorre la ruta en orden, mueve al avatar y deriva el progreso', () => {
+    const t = tourEnVivo();
+    const p = Participante.registrar(datosParticipante());
+    const i = t.inscribir(p.avatar, 'es', 'CON_GUIA');
+    expect(i.paradaActual).toBeNull();
+    expect(i.siguienteParada().orden).toBe(1);
+
+    expect(i.avanzar().orden).toBe(1);
+    expect(p.avatar.estadoConexion).toBe('EN_RECORRIDO');
+    expect(p.avatar.zona.idZona).toBe(1);
+    expect(i.progresoPorcentaje).toBe(33);
+
+    i.avanzar();
+    i.avanzar();
+    expect(i.paradaActual).toBe(3);
+    expect(i.progresoPorcentaje).toBe(100);
+    expect(i.siguienteParada()).toBeNull();
+    expect(() => i.avanzar()).toThrow(expect.objectContaining({ code: 'RECORRIDO_TERMINADO' }));
+  });
+
+  it('sólo funciona con el tour en vivo', () => {
+    const t = nuevoTour();
+    t.agregarParada(new ParadaRuta({ orden: 1, zona: zona(1) }));
+    const i = t.inscribir(Participante.registrar(datosParticipante()).avatar, 'es', 'SIN_GUIA');
+    expect(() => i.avanzar()).toThrow(expect.objectContaining({ code: 'TOUR_NO_EN_VIVO' }));
+  });
+
+  it('respeta las reglas de acceso de la zona sin modificar al avatar', () => {
+    const t = tourEnVivo({ conGuia: false, zonas: [zona(1), zona(2, { accesoMinimo: 'CON_GUIA' })] });
+    const p = Participante.registrar(datosParticipante());
+    const i = t.inscribir(p.avatar, 'es', 'SIN_GUIA');
+    i.avanzar();
+    const version = p.avatar.versionEstado;
+    expect(() => i.avanzar()).toThrow(ForbiddenError);
+    expect(i.paradaActual).toBe(1);
+    expect(p.avatar.zona.idZona).toBe(1);
+    expect(p.avatar.versionEstado).toBe(version);
+  });
+});

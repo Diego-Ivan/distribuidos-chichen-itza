@@ -32,7 +32,22 @@ tours.post('/:id/inscripciones', requireAuth, async (c) => {
   );
 });
 
+tours.post('/:id/recorrido/siguiente', requireAuth, async (c) => {
+  const inscripcion = await tourService.avanzarParada(
+    c.env.DB,
+    c.get('sesion'),
+    c.req.param('id'),
+    await leerJson(c),
+  );
+  return c.json({ recorrido: tourService.recorridoJSON(inscripcion) });
+});
+
 export const me = new Hono();
+
+me.get('/recorrido', requireAuth, async (c) => {
+  const inscripcion = await tourService.recorridoEnVivo(c.env.DB, c.get('sesion'));
+  return c.json({ recorrido: inscripcion ? tourService.recorridoJSON(inscripcion) : null });
+});
 
 me.get('/inscripciones', requireAuth, async (c) => {
   const inscripciones = await tourService.misInscripciones(c.env.DB, c.get('sesion'));

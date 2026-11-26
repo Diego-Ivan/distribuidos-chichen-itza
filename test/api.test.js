@@ -311,3 +311,112 @@ describe('inscripción a tours', () => {
     expect(total).toBe(2);
   });
 });
+
+describe('recorrido en vivo — «Ir a la siguiente parada»', () => {
+  const ANA = '11111111-1111-4111-8111-000000000001';
+
+  /** Crea un tour EN_VIVO con una ruta sobre las zonas indicadas (1 Castillo, 2 Pelota CON_GUIA, 3 Templo). */
+  async function crearTourEnVivo({ guia = ANA, zonas = [1, 3, 2] } = {}) {
+    const idTour = crypto.randomUUID();
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT INTO tour (id_tour, codigo, titulo, categoria, fecha_hora, duracion_min, capacidad, nombre_grupo, estado, id_guia)
+         VALUES (?, ?, 'Tour en vivo de prueba', 'Historia', '2026-11-26T15:00:00Z', 90, 20, 'Grupo Prueba', 'EN_VIVO', ?)`,
+      ).bind(idTour, `TOUR-V${contador++}`, guia),
+      ...zonas.map((z, i) =>
+        env.DB.prepare('INSERT INTO parada_ruta (id_tour, orden, id_zona) VALUES (?, ?, ?)').bind(idTour, i + 1, z),
+      ),
+    ]);
+    return idTour;
+  }
+
+  async function inscritoEn(idTour, modalidad = 'CON_GUIA') {
+    const cuenta = await registrarNuevo();
+    const r = await api(`/api/tours/${idTour}/inscripciones`, {
+      method: 'POST',
+      cookie: cuenta.cookie,
+      body: { idioma: 'es', modalidad },
+    });
+    expect(r.status).toBe(201);
+    return cuenta;
+  }
+
+  const avanzar = (idTour, cookie, paradaActual) =>
+    api(`/api/tours/${idTour}/recorrido/siguiente`, { method: 'POST', cookie, body: { paradaActual } });
+
+  it('muestra el recorrido en vivo y avanza parada por parada hasta el final', async () => {
+    const idTour = await crearTourEnVivo();
+    const { cookie, participante } = await inscritoEn(idTour);
+
+    const inicial = await api('/api/me/recorrido', { cookie });
+    expect(inicial.json.recorrido.tour.idTour).toBe(idTour);
+    expect(inicial.json.recorrido.inscripcion).toMatchObject({ paradaActual: null, progresoPorcentaje: 0 });
+    expect(inicial.json.recorrido.siguiente.zona.nombre).toBe('El Castillo');
+
+    const pasos = [];
+    let actual = null;
+    for (let n = 0; n < 3; n++) {
+      const r = await avanzar(idTour, cookie, actual);
+      expect(r.status).toBe(200);
+      actual = r.json.recorrido.inscripcion.paradaActual;
+      pasos.push([actual, r.json.recorrido.inscripcion.progresoPorcentaje, r.json.recorrido.siguiente?.zona.nombre ?? null]);
+    }
+    expect(pasos).toEqual([
+      [1, 33, 'Templo de los Guerreros'],
+      [2, 67, 'Gran Juego de Pelota'],
+      [3, 100, null],
+    ]);
+
+    const fin = await avanzar(idTour, cookie, 3);
+    expect(fin.status).toBe(409);
+    expect(fin.json.error.code).toBe('RECORRIDO_TERMINADO');
+
+    const avatar = await env.DB.prepare(
+      'SELECT a.id_zona, a.estado_conexion FROM avatar a WHERE a.id_participante = ?',
+    ).bind(participante.idParticipante).first();
+    expect(avatar).toEqual({ id_zona: 2, estado_conexion: 'EN_RECORRIDO' });
+  });
+
+  it('no se salta paradas ante clics dobles ni vistas desactualizadas', async () => {
+    const idTour = await crearTourEnVivo();
+    const { cookie } = await inscritoEn(idTour);
+
+    const [a, b] = await Promise.all([avanzar(idTour, cookie, null), avanzar(idTour, cookie, null)]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect([a, b].find((r) => r.status === 409).json.error.code).toBe('RECORRIDO_DESACTUALIZADO');
+
+    const estado = await api('/api/me/recorrido', { cookie });
+    expect(estado.json.recorrido.inscripcion.paradaActual).toBe(1);
+
+    const vieja = await avanzar(idTour, cookie, null);
+    expect(vieja.json.error.code).toBe('RECORRIDO_DESACTUALIZADO');
+  });
+
+  it('aplica las reglas de acceso de cada zona', async () => {
+    // Sin guía, la segunda parada (Gran Juego de Pelota) exige ir acompañado de un guía.
+    const idTour = await crearTourEnVivo({ guia: null, zonas: [1, 2] });
+    const { cookie } = await inscritoEn(idTour, 'SIN_GUIA');
+    expect((await avanzar(idTour, cookie, null)).status).toBe(200);
+    const denegado = await avanzar(idTour, cookie, 1);
+    expect(denegado.status).toBe(403);
+    expect(denegado.json.error.code).toBe('ACCESO_DENEGADO');
+    expect((await api('/api/me/recorrido', { cookie })).json.recorrido.inscripcion.paradaActual).toBe(1);
+  });
+
+  it('rechaza tours que no están en vivo, no inscritos y sin sesión', async () => {
+    const { cookie } = await registrarNuevo();
+    expect((await api('/api/me/recorrido', { cookie })).json.recorrido).toBeNull();
+
+    const r = await api(`/api/tours/${TOUR_GUIADO}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+    expect(r.status).toBe(201);
+    expect((await avanzar(TOUR_GUIADO, cookie, null)).json.error.code).toBe('TOUR_NO_EN_VIVO');
+
+    const idTour = await crearTourEnVivo();
+    expect((await avanzar(idTour, cookie, null)).json.error.code).toBe('NO_INSCRITO');
+    expect((await avanzar(idTour, undefined, null)).status).toBe(401);
+  });
+});

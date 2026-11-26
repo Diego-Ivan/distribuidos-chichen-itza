@@ -27,6 +27,7 @@ $(function () {
     filtro: { categoria: '', q: '' },
     tourSeleccionado: null,
     peticionCatalogo: 0,
+    recorrido: null,
   };
 
   const $catalogo = $('#catalogo');
@@ -371,6 +372,118 @@ $(function () {
       });
   });
 
+  // ── Recorrido en vivo: «Ir a la siguiente parada» ─────────────────────
+
+  const $ruta = $('#ruta-paradas');
+  const $siguiente = $('[data-accion="siguiente-parada"]');
+  const $estadoRuta = $('.route-status');
+
+  function mensajeRuta(texto, esError) {
+    $estadoRuta.text(texto || '').toggleClass('is-error', Boolean(esError));
+  }
+
+  function pintarRecorrido(recorrido) {
+    estado.recorrido = recorrido;
+    $ruta.empty();
+
+    if (!recorrido) {
+      $('[data-recorrido="encabezado"]').text('SIN TOUR EN VIVO');
+      $('[data-recorrido="descripcion"]').text('No estás inscrito en ningún tour en vivo en este momento.');
+      $ruta.css('grid-template-columns', '1fr').append(
+        $('<li class="vacia">').text('Cuando uno de tus tours esté en vivo, aquí verás su ruta.'),
+      );
+      $siguiente.prop('hidden', true);
+      return;
+    }
+
+    const { tour, inscripcion, siguiente } = recorrido;
+    const paradas = tour.paradas;
+    const actual = inscripcion.paradaActual;
+    const indiceActual = paradas.findIndex((p) => p.orden === actual);
+
+    $('[data-recorrido="encabezado"]').text('EN VIVO · ' + tour.categoria.toUpperCase());
+    $('[data-recorrido="descripcion"]').text(
+      'Estás explorando «' + tour.titulo + '» con el ' + tour.nombreGrupo + '.',
+    );
+    $('[data-recorrido="progreso"]').text(inscripcion.progresoPorcentaje + '%');
+    $('[data-recorrido="barra"] > i').css('width', inscripcion.progresoPorcentaje + '%');
+    $('[data-recorrido="paradas"]').text(indiceActual + 1 + '/' + paradas.length);
+
+    $ruta.css('grid-template-columns', 'repeat(' + paradas.length + ', 1fr)');
+    paradas.forEach(function (p, i) {
+      const completada = i < indiceActual;
+      const enCurso = i === indiceActual;
+      const etiqueta = completada
+        ? 'Completado'
+        : enCurso
+          ? 'Explorando ahora'
+          : siguiente && p.orden === siguiente.orden
+            ? 'Siguiente parada'
+            : i === paradas.length - 1
+              ? 'Parada final'
+              : 'Pendiente';
+      $ruta.append(
+        $('<li>')
+          .toggleClass('complete', completada)
+          .toggleClass('current', enCurso)
+          .attr('aria-current', enCurso ? 'step' : null)
+          .append($('<i aria-hidden="true">').text(completada ? '✓' : String(i + 1)))
+          .append($('<span>').append($('<b>').text(p.zona.nombre), $('<small>').text(etiqueta))),
+      );
+    });
+
+    $siguiente.prop('hidden', false).removeAttr('aria-busy');
+    if (siguiente) {
+      const texto = actual === null ? 'Ir a la primera parada' : 'Ir a la siguiente parada';
+      $siguiente.prop('disabled', false).attr('aria-label', texto + ': ' + siguiente.zona.nombre);
+      campo($siguiente, 'texto', texto);
+      campo($siguiente, 'icono', '→');
+    } else {
+      $siguiente.prop('disabled', true).removeAttr('aria-label');
+      campo($siguiente, 'texto', 'Recorrido completado');
+      campo($siguiente, 'icono', '✓');
+    }
+  }
+
+  function cargarRecorrido() {
+    return RutaApi.get('/api/me/recorrido')
+      .then(function (r) {
+        pintarRecorrido(r.recorrido);
+      })
+      .catch(function (error) {
+        if (error.status === 401) return window.location.replace('/');
+        mensajeRuta(error.message, true);
+      });
+  }
+
+  $siguiente.on('click', function () {
+    const recorrido = estado.recorrido;
+    if (!recorrido || !recorrido.siguiente) return;
+    $siguiente.prop('disabled', true).attr('aria-busy', 'true');
+    mensajeRuta('');
+
+    RutaApi.post('/api/tours/' + encodeURIComponent(recorrido.tour.idTour) + '/recorrido/siguiente', {
+      paradaActual: recorrido.inscripcion.paradaActual,
+    })
+      .then(function (r) {
+        pintarRecorrido(r.recorrido);
+        const llegada = r.recorrido.tour.paradas.find(function (p) {
+          return p.orden === r.recorrido.inscripcion.paradaActual;
+        });
+        mensajeRuta(
+          r.recorrido.siguiente
+            ? 'Llegaste a ' + llegada.zona.nombre + '.'
+            : 'Llegaste a la parada final: ' + llegada.zona.nombre + '. ¡Recorrido completado!',
+        );
+      })
+      .catch(function (error) {
+        if (error.status === 401) return window.location.replace('/');
+        mensajeRuta(error.message, true);
+        // Si la vista estaba desactualizada (otra pestaña avanzó), se recarga la posición real.
+        cargarRecorrido();
+      });
+  });
+
   // ── Sesión ─────────────────────────────────────────────────────────────
 
   $('[data-accion="salir"]').on('click', function (evento) {
@@ -385,5 +498,6 @@ $(function () {
     if (window.location.hash === '#inscripcion-tour') window.location.hash = '';
     cargarCatalogo();
     cargarReservas();
+    cargarRecorrido();
   });
 });

@@ -27,6 +27,9 @@ Navegador ──► Presentación   public/  HTML + CSS + jQuery ($.ajax)
   - El costo es que no se puede revocar antes de expirar (8 h, o 30 días con «Recordar mi sesión»). Por eso las operaciones de escritura recargan la cuenta desde D1, y una cuenta dada de baja deja de operar aunque su token siga vigente.
 - **Cupo con consistencia fuerte.** Dos personas pueden pedir el último lugar al mismo tiempo. `Tour.inscribir()` valida con un conteo leído antes, así que ambas pasarían esa validación. La escritura repite la condición dentro de una sola sentencia `INSERT … SELECT … WHERE (inscritos < capacidad)`.
   - D1 serializa las escrituras en su primaria, de modo que sólo gana una petición. Hay una prueba que lanza 6 inscripciones simultáneas a un tour de capacidad 2 y verifica exactamente 2 éxitos.
+- **Avance por la ruta con concurrencia optimista.** El botón «Ir a la siguiente parada» envía la parada que muestra la pantalla. El servidor sólo avanza si coincide con la guardada (`UPDATE … WHERE parada_actual IS ?`), y la ubicación del avatar se actualiza en el mismo lote atómico, condicionada a su `version_estado`.
+  - Un doble clic, o dos pestañas, no se saltan paradas: la segunda petición recibe 409 y la pantalla recarga la posición real.
+  - Al moverse, el avatar pasa por `ZonaGeografica.permiteAcceso()`: rol, nivel mínimo, cupo y zonas que exigen guía.
 - **Consistencia eventual (siguiente etapa).** El estado de los avatares (conexión, zona) ya trae `versionEstado` en el esquema, para replicarse con consistencia eventual entre los nodos (`nodo_servidor`).
 
 ## Modelo de objetos (`src/model/`)
@@ -78,6 +81,8 @@ El autorregistro crea únicamente cuentas de participante.
 | `GET /api/tours/:id` | — | Detalle con la ruta de paradas. |
 | `POST /api/tours/:id/inscripciones` | sí | `{idioma: 'es'\|'en', modalidad: 'CON_GUIA'\|'SIN_GUIA', recordatorioActivo?}` |
 | `GET /api/me/inscripciones` | sí | Inscripciones del usuario. |
+| `GET /api/me/recorrido` | sí | Ruta del tour en vivo del usuario (o `null`): paradas, parada actual, progreso y siguiente parada. |
+| `POST /api/tours/:id/recorrido/siguiente` | sí | `{paradaActual}` (la parada que muestra el cliente). Avanza a la siguiente parada (botón «Ir a la siguiente parada»). |
 
 Los errores tienen la forma `{ "error": { "code", "message", "field?" } }`. La API sólo acepta cuerpos
 `application/json` y rechaza peticiones de formulario desde otros orígenes (CSRF).
@@ -93,8 +98,11 @@ npm run deploy
 
 ## Alcance actual
 
-Implementado: registro, inicio y cierre de sesión, catálogo con filtros, inscripción a tours y
-reservas en la pantalla de inicio.
+Implementado: registro, inicio y cierre de sesión, catálogo con filtros, inscripción a tours,
+reservas en la pantalla de inicio y avance por las paradas de la ruta durante un tour en vivo.
+
+`Inscripcion.paradaActual` (migración `0003`) no está en el diagrama UML original: guarda el `orden`
+de la parada actual, y de él se deriva `progresoPorcentaje`.
 
 Pendiente: administración del guía (tours, zonas, participantes), cancelación de
 inscripciones, edición de perfil, recorrido en vivo y replicación entre nodos, mensajes, hallazgos,
