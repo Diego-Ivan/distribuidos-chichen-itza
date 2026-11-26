@@ -11,12 +11,12 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
-  // Capa de datos. Al desplegar por primera vez, `wrangler d1 create chichen-itza-db`
-  // devuelve el database_id que debe agregarse aquí.
+  // Capa de datos.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "chichen-itza-db",
+      "database_id": "ca301cf3-a0d1-4869-9be3-a516614c7646",
       "migrations_dir": "migrations"
     }
   ],
