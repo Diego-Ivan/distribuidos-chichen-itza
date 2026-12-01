@@ -14,6 +14,7 @@ import { csrf } from 'hono/csrf';
 import { DomainError } from './model/errors.js';
 import { auth } from './routes/auth.js';
 import { me, tours } from './routes/tours.js';
+import { interaccion } from './routes/interaccion.js';
 
 const app = new Hono();
 
@@ -26,6 +27,7 @@ app.use('/api/*', async (c, next) => {
 app.route('/api/auth', auth);
 app.route('/api/tours', tours);
 app.route('/api/me', me);
+app.route('/api', interaccion);   // /api/tours/:id/valoracion  y  /api/me/estadisticas
 
 app.notFound((c) =>
   c.json({ error: { code: 'NO_ENCONTRADO', message: 'La ruta solicitada no existe.' } }, 404),
