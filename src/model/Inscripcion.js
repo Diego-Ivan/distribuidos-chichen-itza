@@ -1,3 +1,4 @@
+import { Hallazgo } from './Hallazgo.js';
 import { EstadoConexion, EstadoTour, Idioma, ModalidadTour, assertEnum } from './enums.js';
 import { ConflictError, ForbiddenError, ValidationError } from './errors.js';
 import * as v from './validacion.js';
@@ -23,6 +24,10 @@ export class Inscripcion {
   /** `orden` de la ParadaRuta actual; null mientras no comienza el recorrido. @type {number | null} */
   #paradaActual;
   #creadoEn;
+  /** Asociación "obtiene" (1 — *). @type {Set<Hallazgo>} */
+  #hallazgos = new Set();
+  /** Asociación "genera" (1 — 0..1). @type {import('./Constancia.js').Constancia | null} */
+  #constancia = null;
 
   /**
    * @param {{ idInscripcion: string, avatar: import('./Avatar.js').Avatar,
@@ -71,6 +76,33 @@ export class Inscripcion {
   get minutosExplorados() { return this.#minutosExplorados; }
   get paradaActual() { return this.#paradaActual; }
   get creadoEn() { return new Date(this.#creadoEn.getTime()); }
+  get hallazgos() { return [...this.#hallazgos]; }
+  get constancia() { return this.#constancia; }
+
+  /**
+   * Registra un hallazgo obtenido durante esta inscripción (asociación "obtiene").
+   * @param {Hallazgo} hallazgo
+   */
+  agregarHallazgo(hallazgo) {
+    if (!(hallazgo instanceof Hallazgo) || hallazgo.idInscripcion !== this.#idInscripcion) {
+      throw new ValidationError('ASOCIACION_INVALIDA', 'El hallazgo no pertenece a esta inscripción.', 'hallazgo');
+    }
+    this.#hallazgos.add(hallazgo);
+  }
+
+  /**
+   * Vincula la constancia generada para esta inscripción (multiplicidad 0..1).
+   * @param {import('./Constancia.js').Constancia} constancia
+   */
+  asignarConstancia(constancia) {
+    if (!constancia || constancia.inscripcion !== this) {
+      throw new ValidationError('ASOCIACION_INVALIDA', 'La constancia no pertenece a esta inscripción.', 'constancia');
+    }
+    if (this.#constancia && this.#constancia !== constancia) {
+      throw new ConflictError('CONSTANCIA_YA_GENERADA', 'Esta inscripción ya tiene una constancia emitida.', 'constancia');
+    }
+    this.#constancia = constancia;
+  }
 
   /** Siguiente parada de la ruta, o null si ya está en la última. */
   siguienteParada() {

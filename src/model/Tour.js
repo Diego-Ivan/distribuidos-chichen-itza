@@ -22,12 +22,18 @@ export class Tour {
   #estado;
   /** Asociación "dirige" (0..1). @type {import('./GuiaDeTurista.js').GuiaDeTurista | null} */
   #guia = null;
+  /** Asociación "aloja" (* — 1). @type {import('./NodoServidor.js').NodoServidor | null} */
+  #nodo = null;
   /** Composición "define ruta" (1..*), ordenada por `orden`. @type {ParadaRuta[]} */
   #paradas = [];
   /** Inscripciones registradas antes de cargar el objeto (las cuenta la capa de datos). */
   #inscritosPrevios;
   /** Inscripciones creadas en esta instancia. @type {Set<Inscripcion>} */
   #inscripciones = new Set();
+  /** Asociación "contiene" (1 — *). @type {Set<import('./Mensaje.js').Mensaje>} */
+  #mensajes = new Set();
+  /** Asociación "recibe" (1 — *). @type {Set<import('./Valoracion.js').Valoracion>} */
+  #valoraciones = new Set();
 
   /**
    * @param {{ idTour: string, codigo: string, titulo: string, descripcion?: string,
@@ -78,8 +84,11 @@ export class Tour {
   get idiomaBase() { return this.#idiomaBase; }
   get estado() { return this.#estado; }
   get guia() { return this.#guia; }
+  get nodo() { return this.#nodo; }
   get paradas() { return [...this.#paradas]; }
   get inscritos() { return this.#inscritosPrevios + this.#inscripciones.size; }
+  get mensajes() { return [...this.#mensajes]; }
+  get valoraciones() { return [...this.#valoraciones]; }
 
   /**
    * Atributo derivado /progresoPorcentaje: avance temporal del tour.
@@ -103,6 +112,49 @@ export class Tour {
     this.#guia = guia;
     anterior?.quitarTour(this);
     guia?.agregarTour(this);
+  }
+
+  /**
+   * Asigna (o retira, con null) el nodo servidor que aloja este tour,
+   * manteniendo la consistencia en ambos extremos de la asociación "aloja".
+   * @param {import('./NodoServidor.js').NodoServidor | null} nodo
+   */
+  asignarNodo(nodo) {
+    if (this.#nodo === nodo) return;
+    const anterior = this.#nodo;
+    this.#nodo = nodo;
+    anterior?.retirarTour(this);
+    nodo?.alojarTour(this);
+  }
+
+  /**
+   * Cambia el estado del tour (PROXIMO → EN_VIVO → COMPLETADO).
+   * @param {string} nuevoEstado
+   */
+  cambiarEstado(nuevoEstado) {
+    this.#estado = assertEnum(EstadoTour, nuevoEstado, 'estado');
+  }
+
+  /**
+   * Registra un mensaje dentro de este tour (asociación "contiene").
+   * @param {import('./Mensaje.js').Mensaje} mensaje
+   */
+  agregarMensaje(mensaje) {
+    if (!mensaje || mensaje.tour !== this) {
+      throw new ValidationError('ASOCIACION_INVALIDA', 'El mensaje pertenece a otro tour.', 'mensaje');
+    }
+    this.#mensajes.add(mensaje);
+  }
+
+  /**
+   * Registra una valoración recibida por este tour (asociación "recibe").
+   * @param {import('./Valoracion.js').Valoracion} valoracion
+   */
+  agregarValoracion(valoracion) {
+    if (!valoracion || valoracion.idTour !== this.#idTour) {
+      throw new ValidationError('ASOCIACION_INVALIDA', 'La valoración pertenece a otro tour.', 'valoracion');
+    }
+    this.#valoraciones.add(valoracion);
   }
 
   /** @param {ParadaRuta} parada */

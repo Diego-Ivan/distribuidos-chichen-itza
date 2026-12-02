@@ -105,38 +105,37 @@
                 </div>
               </div>
 
-              <article class="continue-tour">
+              <article class="continue-tour" id="hero-recorrido">
                 <img
                   src="https://images.unsplash.com/photo-1676381514993-7a9885e81b11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=88&w=1600"
                   alt="Pirámide de Kukulcán en Chichén Itzá"
                 />
                 <div class="continue-overlay"></div>
-                <span class="active-tour-label"><i></i>TOUR EN CURSO</span>
+                <span class="active-tour-label"><i></i><span data-hero="etiqueta">TOUR EN CURSO</span></span>
                 <div class="continue-copy">
-                  <small>CHICHÉN ITZÁ · GRUPO QUETZAL</small>
-                  <h2>Ecos de los mayas</h2>
-                  <p>
-                    Tu grupo está explorando El Castillo. Retoma el recorrido desde el punto donde
-                    lo dejaste.
+                  <small data-hero="grupo">CHICHÉN ITZÁ</small>
+                  <h2 data-hero="titulo">Cargando tu recorrido…</h2>
+                  <p data-hero="descripcion">
+                    Consultando tus tours activos en la red de RutaSagrada.
                   </p>
                   <div class="continue-meta">
                     <span
-                      ><svg><use href="#i-clock" /></svg>54 min restantes</span
+                      ><svg><use href="#i-clock" /></svg><span data-hero="duracion">--</span></span
                     ><span
-                      ><svg><use href="#i-users" /></svg>18 participantes</span
+                      ><svg><use href="#i-users" /></svg><span data-hero="inscritos">--</span></span
                     ><span
-                      ><svg><use href="#i-map" /></svg>El Castillo</span
+                      ><svg><use href="#i-map" /></svg><span data-hero="zona">--</span></span
                     >
                   </div>
                   <div class="continue-progress">
-                    <div><i style="width: 62%"></i></div>
-                    <span>62% completado</span>
+                    <div><i data-hero="barra" style="width: 0%"></i></div>
+                    <span data-hero="progreso">0% completado</span>
                   </div>
-                  <label for="v-experiencia">Continuar tour <span>→</span></label>
+                  <label for="v-experiencia" data-hero="accion">Continuar tour <span>→</span></label>
                 </div>
                 <div class="current-guide">
-                  <span>SR<i></i></span>
-                  <p><small>TU GUÍA</small><b>Sofía Ramírez</b></p>
+                  <span data-hero="guia-iniciales">--<i></i></span>
+                  <p><small>TU GUÍA</small><b data-hero="guia-nombre">Cargando…</b></p>
                 </div>
               </article>
 
@@ -229,54 +228,57 @@
                   <dl>
                     <div>
                       <dt>Tours completados</dt>
-                      <dd>8</dd>
+                      <dd data-estadistica="toursCompletados">0</dd>
                     </div>
                     <div>
                       <dt>Hallazgos</dt>
-                      <dd>32</dd>
+                      <dd data-estadistica="totalHallazgos">0</dd>
                     </div>
                     <div>
                       <dt>Horas exploradas</dt>
-                      <dd>14.5</dd>
+                      <dd data-estadistica="horasExploradas">0</dd>
                     </div>
                   </dl>
                 </aside>
-                <form class="profile-form">
+                <form class="profile-form" id="form-perfil" novalidate>
                   <div class="form-heading">
                     <h2>Información personal</h2>
                     <button type="submit">Guardar cambios</button>
                   </div>
+                  <p class="form-error" role="alert" hidden></p>
+                  <p class="profile-status" role="status" hidden></p>
                   <div class="field-row">
-                    <label>Nombre<input type="text" name="nombre" data-cuenta-valor="nombre" /></label
-                    ><label>Apellido<input type="text" name="apellido" data-cuenta-valor="apellido" /></label>
+                    <label>Nombre<input type="text" name="nombre" data-cuenta-valor="nombre" required /></label
+                    ><label>Apellido<input type="text" name="apellido" data-cuenta-valor="apellido" required /></label>
                   </div>
                   <label
-                    >Correo electrónico<input type="email" name="correo" data-cuenta-valor="correo"
+                    >Correo electrónico<input type="email" name="correo" data-cuenta-valor="correo" readonly
                   /></label>
                   <div class="field-row">
                     <label
-                      >Idioma preferido<select>
-                        <option>Español</option>
-                        <option>English</option>
-                        <option>Português</option>
+                      >Idioma preferido<select name="idioma" data-cuenta-valor="idioma">
+                        <option value="es">Español</option>
+                        <option value="en">English</option>
                       </select></label
                     ><label
-                      >Zona horaria<select>
-                        <option>Ciudad de México (GMT-6)</option>
-                        <option>Madrid (GMT+1)</option>
+                      >Zona horaria<select name="zonaHoraria" data-cuenta-valor="zonaHoraria">
+                        <option value="America/Mexico_City">Ciudad de México (GMT-6)</option>
+                        <option value="America/New_York">Miami / Nueva York (GMT-5)</option>
+                        <option value="America/Sao_Paulo">São Paulo (GMT-3)</option>
+                        <option value="Europe/Madrid">Madrid (GMT+1)</option>
                       </select></label
                     >
                   </div>
                   <h3>Mi avatar</h3>
                   <div class="avatar-options">
                     <label
-                      ><input type="radio" name="avatar" checked /><span class="avatar-a"
-                        >AM</span
+                      ><input type="radio" name="colorHex" value="#C8643B" /><span class="avatar-a" data-cuenta="iniciales"
+                        >··</span
                       ></label
                     ><label
-                      ><input type="radio" name="avatar" /><span class="avatar-b">AM</span></label
+                      ><input type="radio" name="colorHex" value="#2F6B5A" /><span class="avatar-b" data-cuenta="iniciales">··</span></label
                     ><label
-                      ><input type="radio" name="avatar" /><span class="avatar-c">AM</span></label
+                      ><input type="radio" name="colorHex" value="#B08D57" /><span class="avatar-c" data-cuenta="iniciales">··</span></label
                     >
                   </div>
                   <h3>Accesibilidad</h3>
@@ -284,14 +286,14 @@
                     ><span
                       ><b>Subtítulos automáticos</b
                       ><small>Mostrar texto durante las narraciones del guía.</small></span
-                    ><input type="checkbox" checked /></label
+                    ><input type="checkbox" name="subtitulosActivos" /></label
                   ><label class="setting"
                     ><span
                       ><b>Descripción de imágenes</b
-                      ><small
-                        >Incluir descripciones detalladas de los elementos visuales.</small
+                      ><small>
+                        Incluir descripciones detalladas de los elementos visuales.</small
                       ></span
-                    ><input type="checkbox"
+                    ><input type="checkbox" name="descripcionImagenes"
                   /></label>
                 </form>
               </div>
@@ -302,74 +304,24 @@
                 <div>
                   <span>MI ACTIVIDAD</span>
                   <h1>Historial de recorridos</h1>
-                  <p>Revive tus experiencias y consulta los descubrimientos obtenidos.</p>
+                  <p>Revive tus experiencias, consulta tus hallazgos y valora tus tours.</p>
                 </div>
-                <button>Descargar constancias</button>
               </div>
               <div class="history-stats">
                 <article>
-                  <span>8</span>
-                  <p><b>Tours completados</b><small>2 este mes</small></p>
+                  <span data-estadistica="toursCompletados">0</span>
+                  <p><b>Tours completados</b><small>Recorridos concluidos</small></p>
                 </article>
                 <article>
-                  <span>32</span>
-                  <p><b>Hallazgos</b><small>12 sitios únicos</small></p>
+                  <span data-estadistica="totalHallazgos">0</span>
+                  <p><b>Hallazgos</b><small data-estadistica="horas-texto">0 h exploradas</small></p>
                 </article>
                 <article>
-                  <span>4.8</span>
-                  <p><b>Valoración promedio</b><small>Tu experiencia</small></p>
+                  <span data-estadistica="valoracionPromedio">0</span>
+                  <p><b>Valoración promedio</b><small data-estadistica="resenas-texto">0 reseñas</small></p>
                 </article>
               </div>
-              <div class="history-list">
-                <article>
-                  <div class="history-date">
-                    <b>18</b><span>MAY<br />2025</span>
-                  </div>
-                  <div class="history-icon">EI</div>
-                  <div>
-                    <small>CHICHÉN ITZÁ · 85 MIN</small>
-                    <h3>El ingenio de los astrónomos mayas</h3>
-                    <p>Guía: Sofía Ramírez · 6 hallazgos descubiertos</p>
-                  </div>
-                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
-                </article>
-                <article>
-                  <div class="history-date">
-                    <b>02</b><span>MAY<br />2025</span>
-                  </div>
-                  <div class="history-icon green">MV</div>
-                  <div>
-                    <small>UXMAL · 70 MIN</small>
-                    <h3>La Ruta Puuc y sus mascarones</h3>
-                    <p>Guía: Diego Morales · 4 hallazgos descubiertos</p>
-                  </div>
-                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
-                </article>
-                <article>
-                  <div class="history-date">
-                    <b>21</b><span>ABR<br />2025</span>
-                  </div>
-                  <div class="history-icon gold">CS</div>
-                  <div>
-                    <small>CHICHÉN ITZÁ · 60 MIN</small>
-                    <h3>El camino hacia el Cenote Sagrado</h3>
-                    <p>Guía: Ana Torres · 5 hallazgos descubiertos</p>
-                  </div>
-                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
-                </article>
-                <article>
-                  <div class="history-date">
-                    <b>09</b><span>ABR<br />2025</span>
-                  </div>
-                  <div class="history-icon dark">JP</div>
-                  <div>
-                    <small>CHICHÉN ITZÁ · 90 MIN</small>
-                    <h3>El gran Juego de Pelota</h3>
-                    <p>Guía: Sofía Ramírez · 3 hallazgos descubiertos</p>
-                  </div>
-                  <span class="completed">COMPLETADO</span><button>Ver recuerdos</button>
-                </article>
-              </div>
+              <div class="history-list" id="lista-historial" aria-live="polite"></div>
             </section>
           </div>
         </section>
@@ -430,7 +382,7 @@
                     revela el profundo conocimiento matemático de los mayas.
                   </p>
                 </div>
-                <button type="button">Escuchar relato <span>▶</span></button>
+                <button type="button" data-accion="hallazgo" data-puntos="50">Registrar hallazgo (+50 pts)</button>
               </article>
               <article class="discovery-card observatorio-detail">
                 <span class="discovery-number">02</span>
@@ -442,7 +394,7 @@
                     la luz y la sombra crean un extraordinario fenómeno visual.
                   </p>
                 </div>
-                <button type="button">Escuchar relato <span>▶</span></button>
+                <button type="button" data-accion="hallazgo" data-puntos="60">Registrar hallazgo (+60 pts)</button>
               </article>
               <article class="discovery-card serpiente-detail">
                 <span class="discovery-number">03</span>
@@ -454,7 +406,7 @@
                     parece descender hacia la cabeza tallada en la base.
                   </p>
                 </div>
-                <button type="button">Escuchar relato <span>▶</span></button>
+                <button type="button" data-accion="hallazgo" data-puntos="75">Registrar hallazgo (+75 pts)</button>
               </article>
             </div>
 
@@ -523,18 +475,23 @@
                 <div class="card-title">
                   <div>
                     <small>TU GRUPO</small>
-                    <h3>Grupo Quetzal</h3>
+                    <h3 data-recorrido="grupo">Sin grupo activo</h3>
                   </div>
                   <span class="live-label">EN VIVO</span>
                 </div>
                 <div class="guide-row">
-                  <span>SR<i></i></span>
-                  <p><b>Sofía Ramírez</b><small>Tu guía cultural</small></p>
-                  <button type="button">Mensaje</button>
+                  <span data-recorrido="guia-iniciales">--<i></i></span>
+                  <p><b data-recorrido="guia-nombre">Sin guía</b><small data-recorrido="guia-especialidad">Recorrido virtual</small></p>
                 </div>
                 <div class="group-members">
-                  <div class="avatars"><i>AM</i><i>MC</i><i>ER</i><i>+14</i></div>
-                  <span>18 exploradores conectados</span>
+                  <span data-recorrido="inscritos-grupo">0 exploradores inscritos</span>
+                </div>
+                <div class="chat-box">
+                  <ul class="chat-messages" id="chat-mensajes" aria-live="polite"></ul>
+                  <form class="chat-form" id="form-mensaje">
+                    <input type="text" name="contenido" placeholder="Escribe un mensaje al grupo…" maxlength="300" required />
+                    <button type="submit">Enviar</button>
+                  </form>
                 </div>
               </article>
 
@@ -548,8 +505,8 @@
                 </div>
                 <div class="progress" data-recorrido="barra"><i style="width: 0%"></i></div>
                 <div class="personal-stats">
-                  <div><b>3</b><span>hallazgos</span></div>
-                  <div><b>24</b><span>minutos</span></div>
+                  <div><b data-estadistica="totalHallazgos">0</b><span>hallazgos</span></div>
+                  <div><b data-recorrido="minutos">0</b><span>minutos</span></div>
                   <div><b data-recorrido="paradas">0/0</b><span>paradas</span></div>
                 </div>
               </article>

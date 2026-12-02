@@ -420,3 +420,219 @@ describe('recorrido en vivo — «Ir a la siguiente parada»', () => {
     expect((await avanzar(idTour, undefined, null)).status).toBe(401);
   });
 });
+
+describe('perfil, valoraciones, estadísticas, mensajes y hallazgos', () => {
+  it('actualiza perfil y color de avatar del participante autenticado', async () => {
+    const { cookie } = await registrarNuevo();
+    const r = await api('/api/auth/me', {
+      method: 'PATCH',
+      cookie,
+      body: {
+        nombre: 'Elena',
+        apellido: 'Vargas',
+        idioma: 'en',
+        subtitulosActivos: true,
+        colorHex: '#2F6B5A',
+      },
+    });
+    expect(r.status).toBe(200);
+    expect(r.json.participante).toMatchObject({
+      nombre: 'Elena',
+      apellido: 'Vargas',
+      idioma: 'en',
+      subtitulosActivos: true,
+    });
+    expect(r.json.participante.avatar.colorHex).toBe('#2F6B5A');
+  });
+
+  it('emite valoración (única por tour) y consulta estadísticas', async () => {
+    const { cookie } = await registrarNuevo();
+    const v1 = await api(`/api/tours/${TOUR_COMPLETADO}/valoracion`, {
+      method: 'POST',
+      cookie,
+      body: { puntuacion: 5 },
+    });
+    expect(v1.status).toBe(201);
+    expect(v1.json.valoracion.puntuacion).toBe(5);
+
+    const dup = await api(`/api/tours/${TOUR_COMPLETADO}/valoracion`, {
+      method: 'POST',
+      cookie,
+      body: { puntuacion: 4 },
+    });
+    expect(dup.status).toBe(409);
+    expect(dup.json.error.code).toBe('YA_VALORADO');
+
+    const est = await api('/api/me/estadisticas', { cookie });
+    expect(est.status).toBe(200);
+    expect(est.json.estadisticas).toMatchObject({ totalResenas: 1, valoracionPromedio: 5 });
+  });
+
+  it('envía y lista mensajes del tour y registra hallazgos con puntos', async () => {
+    const idTour = '33333333-3333-4333-8333-000000000001'; // EN_VIVO con 3 paradas
+    const { cookie } = await registrarNuevo();
+    await api(`/api/tours/${idTour}/inscripciones`, {
+      method: 'POST',
+      cookie,
+      body: { idioma: 'es', modalidad: 'CON_GUIA' },
+    });
+
+    const msg = await api(`/api/tours/${idTour}/mensajes`, {
+      method: 'POST',
+      cookie,
+      body: { contenido: '¡Qué vista de El Castillo!' },
+    });
+    expect(msg.status).toBe(201);
+    const lista = await api(`/api/tours/${idTour}/mensajes`, { cookie });
+    expect(lista.status).toBe(200);
+    expect(lista.json.mensajes.some((m) => m.contenido === '¡Qué vista de El Castillo!')).toBe(true);
+
+    // Avanza a parada 1 y registra un hallazgo
+    await api(`/api/tours/${idTour}/recorrido/siguiente`, {
+      method: 'POST',
+      cookie,
+      body: { paradaActual: null },
+    });
+    const h = await api(`/api/tours/${idTour}/hallazgos`, {
+      method: 'POST',
+      cookie,
+      body: { puntosOtorgados: 75 },
+    });
+    expect(h.status).toBe(201);
+    expect(h.json.hallazgo.puntosOtorgados).toBe(75);
+    expect(h.json.puntos).toBe(75);
+  });
+});
+
+describe('panel administrativo del guía (/api/admin)', () => {
+  async function loginGuia() {
+    const r = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo: 'sofia.ramirez@rutasagrada.mx', password: 'RutaSagrada2026', perfil: 'guia' },
+    });
+    expect(r.status).toBe(200);
+    return { cookie: cookieDe(r.res), guia: r.json.participante };
+  }
+
+  it('restringe /api/admin exclusivamente a cuentas GUIA', async () => {
+    expect((await api('/api/admin/resumen')).status).toBe(401);
+    const { cookie } = await registrarNuevo();
+    expect((await api('/api/admin/resumen', { cookie })).status).toBe(403);
+    expect((await api('/api/admin/zonas', { cookie })).status).toBe(403);
+  });
+
+  it('administra participantes, roles de avatar y baja lógica', async () => {
+    const { cookie, guia } = await loginGuia();
+
+    const lista = await api('/api/admin/participantes', { cookie });
+    expect(lista.status).toBe(200);
+    expect(lista.json.participantes.length).toBeGreaterThan(0);
+
+    const correo = `admin-p${Date.now()}@ejemplo.com`;
+    const creado = await api('/api/admin/participantes', {
+      method: 'POST',
+      cookie,
+      body: { nombreCompleto: 'Lucía Méndez', correo, rol: 'FOTOGRAFO', idZona: 1 },
+    });
+    expect(creado.status).toBe(201);
+    expect(creado.json.participante.avatar.rol).toBe('FOTOGRAFO');
+    expect(creado.json.participante.idZona).toBe(1);
+
+    const idNuevo = creado.json.participante.idParticipante;
+    const editado = await api(`/api/admin/participantes/${idNuevo}`, {
+      method: 'PATCH',
+      cookie,
+      body: { nombre: 'Lucía Elena', rol: 'EXPLORADOR', idZona: 3 },
+    });
+    expect(editado.status).toBe(200);
+    expect(editado.json.participante.nombre).toBe('Lucía Elena');
+    expect(editado.json.participante.avatar.rol).toBe('EXPLORADOR');
+    expect(editado.json.participante.idZona).toBe(3);
+
+    const baja = await api(`/api/admin/participantes/${idNuevo}`, { method: 'DELETE', cookie });
+    expect(baja.status).toBe(204);
+
+    // No permite darse de baja a sí mismo
+    const autoBaja = await api(`/api/admin/participantes/${guia.idParticipante}`, { method: 'DELETE', cookie });
+    expect(autoBaja.status).toBe(409);
+    expect(autoBaja.json.error.code).toBe('AUTO_BAJA_PROHIBIDA');
+  });
+
+  it('administra zonas geográficas (alta, unicidad y configuración de permisos)', async () => {
+    const { cookie } = await loginGuia();
+
+    const nombreZona = `Observatorio El Caracol ${Date.now()}`;
+    const creada = await api('/api/admin/zonas', {
+      method: 'POST',
+      cookie,
+      body: { nombre: nombreZona, capacidadMax: 18, accesoMinimo: 'CON_GUIA', nivelMinimo: 2, estado: 'DISPONIBLE' },
+    });
+    expect(creada.status).toBe(201);
+    const idZona = creada.json.zona.idZona;
+
+    const duplicada = await api('/api/admin/zonas', {
+      method: 'POST',
+      cookie,
+      body: { nombre: nombreZona, capacidadMax: 10 },
+    });
+    expect(duplicada.status).toBe(409);
+    expect(duplicada.json.error.code).toBe('ZONA_DUPLICADA');
+
+    const editada = await api(`/api/admin/zonas/${idZona}`, {
+      method: 'PATCH',
+      cookie,
+      body: { capacidadMax: 24, accesoMinimo: 'SOLO_GUIAS', estado: 'MANTENIMIENTO' },
+    });
+    expect(editada.status).toBe(200);
+    expect(editada.json.zona).toMatchObject({
+      capacidadMax: 24,
+      accesoMinimo: 'SOLO_GUIAS',
+      estado: 'MANTENIMIENTO',
+    });
+  });
+
+  it('crea y supervisa tours, consulta resumen y sincroniza nodos de la red', async () => {
+    const { cookie } = await loginGuia();
+
+    const nuevo = await api('/api/admin/tours', {
+      method: 'POST',
+      cookie,
+      body: {
+        titulo: 'Amanecer en Chichén Itzá',
+        categoria: 'Astronomía',
+        fechaHora: '2026-12-28T12:00:00Z',
+        duracionMin: 75,
+        capacidad: 15,
+        nombreGrupo: 'Grupo Sol',
+        zonas: [1, 3],
+        idNodo: 'mx-cdmx',
+      },
+    });
+    expect(nuevo.status).toBe(201);
+    const idTour = nuevo.json.tour.idTour;
+    expect(nuevo.json.tour.paradas).toHaveLength(2);
+
+    const enVivo = await api(`/api/admin/tours/${idTour}`, {
+      method: 'PATCH',
+      cookie,
+      body: { estado: 'EN_VIVO' },
+    });
+    expect(enVivo.status).toBe(200);
+    expect(enVivo.json.tour.estado).toBe('EN_VIVO');
+
+    const resumen = await api('/api/admin/resumen', { cookie });
+    expect(resumen.status).toBe(200);
+    expect(resumen.json.resumen.zonasTotales).toBeGreaterThanOrEqual(4);
+
+    const red = await api('/api/admin/nodos', { cookie });
+    expect(red.status).toBe(200);
+    expect(red.json.nodos).toHaveLength(4);
+    expect(red.json.nodos.find((n) => n.idNodo === 'mx-cdmx').pares).toEqual(
+      expect.arrayContaining(['us-mia', 'br-sao', 'es-mad']),
+    );
+
+    const sync = await api('/api/admin/nodos/mx-cdmx/sincronizar', { method: 'POST', cookie });
+    expect(sync.status).toBe(200);
+    expect(sync.json.nodo.idNodo).toBe('mx-cdmx');
+  });
+});

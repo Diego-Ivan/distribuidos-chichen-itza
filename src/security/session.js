@@ -28,6 +28,9 @@ function secreto(c) {
   return s;
 }
 
+/** En HTTPS (producción y pruebas) marca la cookie como Secure; en http://localhost permite probar en Safari. */
+const esHttps = (c) => new URL(c.req.url).protocol === 'https:';
+
 /**
  * Emite el token y lo coloca en la cookie de sesión.
  * @param {import('hono').Context} c
@@ -49,7 +52,7 @@ export async function issueSession(c, participante, recordar = false) {
   const token = await sign(claims, secreto(c), ALG);
   setCookie(c, COOKIE_SESION, token, {
     httpOnly: true,
-    secure: true,
+    secure: esHttps(c),
     sameSite: 'Lax',
     path: '/',
     // Sin "recordar" la cookie es de sesión del navegador; el JWT expira igualmente a las 8 h.
@@ -59,7 +62,7 @@ export async function issueSession(c, participante, recordar = false) {
 
 /** @param {import('hono').Context} c */
 export function clearSession(c) {
-  deleteCookie(c, COOKIE_SESION, { path: '/', secure: true, httpOnly: true, sameSite: 'Lax' });
+  deleteCookie(c, COOKIE_SESION, { path: '/', secure: esHttps(c), httpOnly: true, sameSite: 'Lax' });
 }
 
 /**

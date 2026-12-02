@@ -68,7 +68,47 @@ export async function autenticar(db, { correo, password, perfil = 'participante'
   if (perfil === 'guia' && participante.tipo !== TipoParticipante.GUIA) {
     throw new ForbiddenError('PERFIL_NO_AUTORIZADO', 'Esta cuenta no tiene perfil de guía.');
   }
+  if (participante.avatar && participante.avatar.estadoConexion === 'DESCONECTADO') {
+    participante.avatar.conectar();
+    await participanteRepo.actualizarConexionAvatar(db, participante.avatar);
+  }
   return { participante, redirect: PERFILES[perfil] };
+}
+
+/**
+ * Marca al avatar como desconectado al cerrar sesión.
+ * @param {D1Database} db
+ * @param {string} idParticipante
+ */
+export async function cerrarSesion(db, idParticipante) {
+  const participante = await participanteRepo.buscarPorId(db, idParticipante);
+  if (!participante || !participante.avatar) return;
+  participante.avatar.desconectar();
+  await participanteRepo.actualizarConexionAvatar(db, participante.avatar);
+}
+
+/**
+ * Actualiza el perfil personal y preferencias de accesibilidad/avatar del participante en sesión.
+ * @param {D1Database} db
+ * @param {string} idParticipante
+ * @param {Record<string, unknown>} datos
+ */
+export async function actualizarPerfil(db, idParticipante, datos) {
+  const participante = await obtenerCuentaActiva(db, idParticipante);
+  const cambios = {};
+  for (const campo of ['nombre', 'apellido', 'idioma', 'zonaHoraria', 'subtitulosActivos', 'descripcionImagenes']) {
+    if (datos[campo] !== undefined) cambios[campo] = datos[campo];
+  }
+  if (Object.keys(cambios).length > 0) {
+    participante.modificar(cambios);
+  }
+  let actualizarAvatar = false;
+  if (datos.colorHex !== undefined && participante.avatar) {
+    participante.avatar.cambiarColor(/** @type {string} */ (datos.colorHex));
+    actualizarAvatar = true;
+  }
+  await participanteRepo.actualizar(db, participante, { actualizarAvatar });
+  return participante;
 }
 
 /**

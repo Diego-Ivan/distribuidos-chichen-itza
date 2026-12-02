@@ -9,24 +9,40 @@ export class Hallazgo {
   #idHallazgo;
   #idInscripcion;    // asociación -> Inscripcion (UUID)
   #idZona;           // asociación -> ZonaGeografica (entero)
+  /** @type {import('./Inscripcion.js').Inscripcion | null} */
+  #inscripcion;
+  /** @type {import('./ZonaGeografica.js').ZonaGeografica | null} */
+  #zona;
   #fecha;
   #puntosOtorgados;  // dominio: entero >= 0
 
-  constructor({ idHallazgo = null, idInscripcion, idZona, fecha: f = new Date(), puntosOtorgados = 0 }) {
+  constructor({
+    idHallazgo = null,
+    idInscripcion,
+    idZona,
+    inscripcion = null,
+    zona = null,
+    fecha: f = new Date(),
+    puntosOtorgados = 0,
+  }) {
     this.#idHallazgo = idHallazgo === null ? null : entero(idHallazgo, 'idHallazgo', { min: 1 });
-    this.#idInscripcion = uuid(idInscripcion, 'idInscripcion');
-    this.#idZona = entero(idZona, 'idZona', { min: 1 });
+    this.#idInscripcion = uuid(inscripcion ? inscripcion.idInscripcion : idInscripcion, 'idInscripcion');
+    this.#idZona = entero(zona ? zona.idZona : idZona, 'idZona', { min: 1 });
+    this.#inscripcion = inscripcion;
+    this.#zona = zona;
     this.#fecha = fecha(f, 'fecha');
     this.#puntosOtorgados = entero(puntosOtorgados, 'puntosOtorgados', { min: 0 });
   }
 
-  static descubrir({ idInscripcion, idZona, puntosOtorgados = 0 }) {
-    return new this({ idInscripcion, idZona, puntosOtorgados });
+  static descubrir({ idInscripcion, idZona, inscripcion = null, zona = null, puntosOtorgados = 0 }) {
+    return new this({ idInscripcion, idZona, inscripcion, zona, puntosOtorgados });
   }
 
   get idHallazgo() { return this.#idHallazgo; }
   get idInscripcion() { return this.#idInscripcion; }
   get idZona() { return this.#idZona; }
+  get inscripcion() { return this.#inscripcion; }
+  get zona() { return this.#zona; }
   get fecha() { return new Date(this.#fecha.getTime()); }
   get puntosOtorgados() { return this.#puntosOtorgados; }
 

@@ -10,23 +10,34 @@ export class Valoracion {
   #idValoracion;    // PK entera asignada por D1 (null hasta persistir)
   #idParticipante;  // asociación -> Participante (UUID)
   #idTour;          // asociación -> Tour (UUID)
+  /** @type {import('./Participante.js').Participante | null} */
+  #participante;
+  /** @type {import('./Tour.js').Tour | null} */
+  #tour;
   #puntuacion;      // dominio: entero 1..5
 
-  constructor({ idValoracion = null, idParticipante, idTour, puntuacion }) {
+  constructor({ idValoracion = null, idParticipante, idTour, participante = null, tour = null, puntuacion }) {
     this.#idValoracion = idValoracion === null ? null : entero(idValoracion, 'idValoracion', { min: 1 });
-    this.#idParticipante = uuid(idParticipante, 'idParticipante');
-    this.#idTour = uuid(idTour, 'idTour');
+    this.#idParticipante = uuid(participante ? participante.idParticipante : idParticipante, 'idParticipante');
+    this.#idTour = uuid(tour ? tour.idTour : idTour, 'idTour');
+    this.#participante = participante;
+    this.#tour = tour;
     this.#puntuacion = entero(puntuacion, 'puntuacion', { min: 1, max: 5 });
   }
 
   /** Alta de una valoración nueva; D1 asigna la PK al insertar. */
-  static emitir({ idParticipante, idTour, puntuacion }) {
-    return new this({ idParticipante, idTour, puntuacion });
+  static emitir({ idParticipante, idTour, participante = null, tour = null, puntuacion }) {
+    const valoracion = new this({ idParticipante, idTour, participante, tour, puntuacion });
+    participante?.agregarValoracion(valoracion);
+    tour?.agregarValoracion(valoracion);
+    return valoracion;
   }
 
   get idValoracion() { return this.#idValoracion; }
   get idParticipante() { return this.#idParticipante; }
   get idTour() { return this.#idTour; }
+  get participante() { return this.#participante; }
+  get tour() { return this.#tour; }
   get puntuacion() { return this.#puntuacion; }
 
   /** El repositorio fija la PK devuelta por D1 una sola vez. */

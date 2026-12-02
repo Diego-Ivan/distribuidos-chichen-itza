@@ -119,6 +119,12 @@ $(function () {
     $('[data-cuenta-valor]').each(function () {
       $(this).val(p[$(this).data('cuentaValor')]);
     });
+    const $formPerfil = $('#form-perfil');
+    $formPerfil.find('[name="subtitulosActivos"]').prop('checked', Boolean(p.subtitulosActivos));
+    $formPerfil.find('[name="descripcionImagenes"]').prop('checked', Boolean(p.descripcionImagenes));
+    if (p.avatar && p.avatar.colorHex) {
+      $formPerfil.find('[name="colorHex"][value="' + p.avatar.colorHex.toUpperCase() + '"]').prop('checked', true);
+    }
   }
 
   // ── Catálogo ───────────────────────────────────────────────────────────
@@ -219,7 +225,55 @@ $(function () {
     }, 300);
   });
 
-  // ── Reservas (pantalla de inicio) ──────────────────────────────────────
+  // ── Reservas e Historial ───────────────────────────────────────────────
+
+  function pintarHistorial(completadas) {
+    const $lista = $('#lista-historial').empty();
+    if (completadas.length === 0) {
+      $lista.append($('<p class="featured-empty">').text('Aún no has completado recorridos.'));
+      return;
+    }
+    const colores = ['', 'green', 'gold', 'dark'];
+    completadas.forEach(function (i, idx) {
+      const f = new Date(i.tour.fechaHora);
+      const dia = String(f.getUTCDate()).padStart(2, '0');
+      const mes = new Intl.DateTimeFormat('es-MX', { month: 'short', timeZone: estado.zona })
+        .format(f)
+        .replace('.', '')
+        .toUpperCase();
+      const anio = f.getUTCFullYear();
+
+      const $art = $('<article>');
+      $art.append(
+        $('<div class="history-date">').append($('<b>').text(dia), $('<span>').text(mes + ' ' + anio)),
+      );
+      $art.append(
+        $('<div class="history-icon">').addClass(colores[idx % colores.length]).text(inicialesDe(i.tour.titulo) || 'RS'),
+      );
+      $art.append(
+        $('<div>').append(
+          $('<small>').text(i.tour.categoria.toUpperCase() + ' · ' + i.tour.duracionMin + ' MIN'),
+          $('<h3>').text(i.tour.titulo),
+          $('<p>').text(
+            (i.modalidad === 'CON_GUIA' ? 'Con guía' : 'Sin guía') + ' · ' + i.minutosExplorados + ' min explorados',
+          ),
+        ),
+      );
+      $art.append($('<span class="completed">').text('COMPLETADO'));
+
+      const $valorar = $('<div class="rating-box">');
+      const $sel = $('<select aria-label="Calificación del tour">');
+      [5, 4, 3, 2, 1].forEach(function (n) {
+        $sel.append($('<option>').val(String(n)).text(n + ' ★'));
+      });
+      const $btn = $('<button type="button" data-accion="valorar">')
+        .attr('data-tour-id', i.tour.idTour)
+        .text('Valorar');
+      $valorar.append($sel, $btn);
+      $art.append($valorar);
+      $lista.append($art);
+    });
+  }
 
   function cargarReservas() {
     return RutaApi.get('/api/me/inscripciones')
@@ -227,6 +281,11 @@ $(function () {
         const proximas = r.inscripciones.filter(function (i) {
           return i.tour.estado !== 'COMPLETADO';
         });
+        const completadas = r.inscripciones.filter(function (i) {
+          return i.tour.estado === 'COMPLETADO';
+        });
+        pintarHistorial(completadas);
+
         $reservas.empty();
         if (proximas.length === 0) {
           $reservas.append(
@@ -263,6 +322,86 @@ $(function () {
         $reservas.empty().append($('<p class="featured-empty">').text(error.message));
       });
   }
+
+  // ── Estadísticas y Valoraciones ────────────────────────────────────────
+
+  function cargarEstadisticas() {
+    return RutaApi.get('/api/me/estadisticas')
+      .then(function (r) {
+        const e = r.estadisticas;
+        $('[data-estadistica="toursCompletados"]').text(String(e.toursCompletados));
+        $('[data-estadistica="totalHallazgos"]').text(String(e.totalHallazgos));
+        $('[data-estadistica="horasExploradas"]').text(String(e.horasExploradas));
+        $('[data-estadistica="horas-texto"]').text(e.horasExploradas + ' h exploradas');
+        $('[data-estadistica="valoracionPromedio"]').text(
+          e.valoracionPromedio > 0 ? e.valoracionPromedio.toFixed(1) : '—',
+        );
+        $('[data-estadistica="resenas-texto"]').text(
+          e.totalResenas + (e.totalResenas === 1 ? ' reseña' : ' reseñas'),
+        );
+      })
+      .catch(function (error) {
+        if (error.status === 401) window.location.replace('/');
+      });
+  }
+
+  $('#lista-historial').on('click', '[data-accion="valorar"]', function () {
+    const $btn = $(this);
+    const $box = $btn.closest('.rating-box');
+    const idTour = $btn.attr('data-tour-id');
+    const puntuacion = Number($box.find('select').val());
+    $btn.prop('disabled', true).text('Enviando…');
+
+    RutaApi.post('/api/tours/' + encodeURIComponent(idTour) + '/valoracion', { puntuacion: puntuacion })
+      .then(function () {
+        $box.empty().append($('<small class="rating-done">').text('Valorado con ' + puntuacion + ' ★'));
+        cargarEstadisticas();
+      })
+      .catch(function (error) {
+        if (error.code === 'YA_VALORADO') {
+          $box.empty().append($('<small class="rating-done">').text('Ya valoraste este tour ✓'));
+        } else {
+          $btn.prop('disabled', false).text('Valorar');
+          window.alert(error.message);
+        }
+      });
+  });
+
+  // ── Perfil personal (PATCH /api/auth/me) ───────────────────────────────
+
+  const $formPerfil = $('#form-perfil');
+  $formPerfil.on('submit', function (evento) {
+    evento.preventDefault();
+    RutaApi.limpiarErrores($formPerfil);
+    const $status = $formPerfil.find('.profile-status').prop('hidden', true).text('');
+    const $btn = $formPerfil.find('button[type="submit"]').prop('disabled', true).text('Guardando…');
+
+    const payload = {
+      nombre: $formPerfil.find('[name="nombre"]').val(),
+      apellido: $formPerfil.find('[name="apellido"]').val(),
+      idioma: $formPerfil.find('[name="idioma"]').val(),
+      zonaHoraria: $formPerfil.find('[name="zonaHoraria"]').val(),
+      subtitulosActivos: $formPerfil.find('[name="subtitulosActivos"]').is(':checked'),
+      descripcionImagenes: $formPerfil.find('[name="descripcionImagenes"]').is(':checked'),
+    };
+    const color = $formPerfil.find('[name="colorHex"]:checked').val();
+    if (color) payload.colorHex = String(color);
+
+    RutaApi.patch('/api/auth/me', payload)
+      .then(function (r) {
+        estado.participante = r.participante;
+        estado.zona = r.participante.zonaHoraria || estado.zona;
+        pintarCuenta(r.participante);
+        $status.text('Cambios guardados correctamente.').prop('hidden', false);
+      })
+      .catch(function (error) {
+        if (error.status === 401) return window.location.replace('/');
+        RutaApi.mostrarError($formPerfil, error);
+      })
+      .finally(function () {
+        $btn.prop('disabled', false).text('Guardar cambios');
+      });
+  });
 
   // ── Modal de inscripción ───────────────────────────────────────────────
 
@@ -387,8 +526,26 @@ $(function () {
     $ruta.empty();
 
     if (!recorrido) {
+      $('[data-hero="etiqueta"]').text('SIN TOUR EN CURSO');
+      $('[data-hero="grupo"]').text('CHICHÉN ITZÁ · CATÁLOGO ABIERTO');
+      $('[data-hero="titulo"]').text('Aún no tienes un tour en vivo');
+      $('[data-hero="descripcion"]').text('Explora el catálogo e inscríbete a un recorrido virtual.');
+      $('[data-hero="duracion"]').text('—');
+      $('[data-hero="inscritos"]').text('—');
+      $('[data-hero="zona"]').text('Chichén Itzá');
+      $('[data-hero="barra"]').css('width', '0%');
+      $('[data-hero="progreso"]').text('0% completado');
+      $('[data-hero="guia-iniciales"]').text('—');
+      $('[data-hero="guia-nombre"]').text('Sin guía');
+      $('[data-hero="accion"]').attr('for', 'portal-tours').text('Explorar tours →');
+
       $('[data-recorrido="encabezado"]').text('SIN TOUR EN VIVO');
       $('[data-recorrido="descripcion"]').text('No estás inscrito en ningún tour en vivo en este momento.');
+      $('[data-recorrido="grupo"]').text('Sin grupo activo');
+      $('[data-recorrido="guia-iniciales"]').text('—');
+      $('[data-recorrido="guia-nombre"]').text('Sin guía');
+      $('[data-recorrido="inscritos-grupo"]').text('0 exploradores inscritos');
+      $('[data-recorrido="minutos"]').text('0');
       $ruta.css('grid-template-columns', '1fr').append(
         $('<li class="vacia">').text('Cuando uno de tus tours esté en vivo, aquí verás su ruta.'),
       );
@@ -400,13 +557,39 @@ $(function () {
     const paradas = tour.paradas;
     const actual = inscripcion.paradaActual;
     const indiceActual = paradas.findIndex((p) => p.orden === actual);
+    const paradaActualObj = indiceActual >= 0 ? paradas[indiceActual] : paradas[0];
 
+    // Tarjeta hero de Inicio
+    $('[data-hero="etiqueta"]').text('TOUR EN CURSO');
+    $('[data-hero="grupo"]').text('CHICHÉN ITZÁ · ' + tour.nombreGrupo.toUpperCase());
+    $('[data-hero="titulo"]').text(tour.titulo);
+    $('[data-hero="descripcion"]').text(
+      paradaActualObj
+        ? 'Tu grupo está explorando ' + paradaActualObj.zona.nombre + '. Retoma el recorrido desde tu parada actual.'
+        : tour.descripcion,
+    );
+    $('[data-hero="duracion"]').text(tour.duracionMin + ' min');
+    $('[data-hero="inscritos"]').text(tour.inscritos + ' participantes');
+    $('[data-hero="zona"]').text(paradaActualObj ? paradaActualObj.zona.nombre : 'Chichén Itzá');
+    $('[data-hero="barra"]').css('width', inscripcion.progresoPorcentaje + '%');
+    $('[data-hero="progreso"]').text(inscripcion.progresoPorcentaje + '% completado');
+    $('[data-hero="guia-iniciales"]').text(tour.guia ? tour.guia.iniciales : '—');
+    $('[data-hero="guia-nombre"]').text(tour.guia ? tour.guia.nombre : 'Autoguiado');
+    $('[data-hero="accion"]').attr('for', 'v-experiencia').text('Continuar tour →');
+
+    // Vista Experiencia en vivo
     $('[data-recorrido="encabezado"]').text('EN VIVO · ' + tour.categoria.toUpperCase());
     $('[data-recorrido="descripcion"]').text(
       'Estás explorando «' + tour.titulo + '» con el ' + tour.nombreGrupo + '.',
     );
+    $('[data-recorrido="grupo"]').text(tour.nombreGrupo);
+    $('[data-recorrido="guia-iniciales"]').text(tour.guia ? tour.guia.iniciales : '—');
+    $('[data-recorrido="guia-nombre"]').text(tour.guia ? tour.guia.nombre : 'Autoguiado');
+    $('[data-recorrido="guia-especialidad"]').text(tour.guia ? tour.guia.especialidad : 'Sin guía asignado');
+    $('[data-recorrido="inscritos-grupo"]').text(tour.inscritos + ' exploradores inscritos');
     $('[data-recorrido="progreso"]').text(inscripcion.progresoPorcentaje + '%');
     $('[data-recorrido="barra"] > i').css('width', inscripcion.progresoPorcentaje + '%');
+    $('[data-recorrido="minutos"]').text(String(inscripcion.minutosExplorados));
     $('[data-recorrido="paradas"]').text(indiceActual + 1 + '/' + paradas.length);
 
     $ruta.css('grid-template-columns', 'repeat(' + paradas.length + ', 1fr)');
@@ -445,10 +628,77 @@ $(function () {
     }
   }
 
+  function cargarMensajes() {
+    const recorrido = estado.recorrido;
+    const $lista = $('#chat-mensajes');
+    if (!recorrido) {
+      $lista.empty();
+      return Promise.resolve();
+    }
+    return RutaApi.get('/api/tours/' + encodeURIComponent(recorrido.tour.idTour) + '/mensajes')
+      .then(function (r) {
+        $lista.empty();
+        if (r.mensajes.length === 0) {
+          $lista.append($('<li class="chat-empty">').text('Aún no hay mensajes en este recorrido.'));
+          return;
+        }
+        r.mensajes.slice(-8).forEach(function (m) {
+          $lista.append(
+            $('<li>').append($('<b>').text(m.iniciales + ': '), document.createTextNode(m.contenido)),
+          );
+        });
+      })
+      .catch(function () {});
+  }
+
+  $('#form-mensaje').on('submit', function (evento) {
+    evento.preventDefault();
+    const recorrido = estado.recorrido;
+    if (!recorrido) return;
+    const $input = $(this).find('[name="contenido"]');
+    const contenido = String($input.val()).trim();
+    if (!contenido) return;
+    const $btn = $(this).find('button[type="submit"]').prop('disabled', true);
+
+    RutaApi.post('/api/tours/' + encodeURIComponent(recorrido.tour.idTour) + '/mensajes', { contenido: contenido })
+      .then(function () {
+        $input.val('');
+        cargarMensajes();
+      })
+      .catch(function (error) {
+        mensajeRuta(error.message, true);
+      })
+      .finally(function () {
+        $btn.prop('disabled', false);
+      });
+  });
+
+  $('[data-accion="hallazgo"]').on('click', function () {
+    const recorrido = estado.recorrido;
+    if (!recorrido) return mensajeRuta('Necesitas un tour en vivo para registrar hallazgos.', true);
+    const $btn = $(this).prop('disabled', true);
+    const puntos = Number($btn.attr('data-puntos') || 50);
+
+    RutaApi.post('/api/tours/' + encodeURIComponent(recorrido.tour.idTour) + '/hallazgos', { puntosOtorgados: puntos })
+      .then(function (r) {
+        estado.participante.puntos = r.puntos;
+        estado.participante.nivel = r.nivel;
+        pintarCuenta(estado.participante);
+        cargarEstadisticas();
+        $btn.text('Hallazgo registrado ✓');
+        mensajeRuta('¡Hallazgo registrado! +' + puntos + ' puntos acumulados.');
+      })
+      .catch(function (error) {
+        mensajeRuta(error.message, true);
+        $btn.prop('disabled', false);
+      });
+  });
+
   function cargarRecorrido() {
     return RutaApi.get('/api/me/recorrido')
       .then(function (r) {
         pintarRecorrido(r.recorrido);
+        return cargarMensajes();
       })
       .catch(function (error) {
         if (error.status === 401) return window.location.replace('/');
@@ -499,5 +749,16 @@ $(function () {
     cargarCatalogo();
     cargarReservas();
     cargarRecorrido();
+    cargarEstadisticas();
+
+    // Actualización periódica en tiempo real mientras la pestaña esté visible.
+    setInterval(function () {
+      if (document.hidden || window.location.hash === '#inscripcion-tour') return;
+      if ($('#v-experiencia').is(':checked')) {
+        cargarRecorrido();
+      } else if ($('#portal-tours').is(':checked')) {
+        cargarCatalogo();
+      }
+    }, 15000);
   });
 });

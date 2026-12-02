@@ -3933,3 +3933,113 @@ button.login-submit:disabled {
     text-align: left;
   }
 }
+
+/* Controles conectados a la API (perfil, valoraciones, chat y administración) */
+.profile-status {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #dcebe3;
+  color: #24553f;
+  font-size: 9px;
+  font-weight: 600;
+}
+.rating-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rating-box select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #dad4c8;
+  border-radius: 6px;
+  background: #faf8f4;
+  font-family: inherit;
+  font-size: 9px;
+}
+.rating-done {
+  color: #24553f;
+  font-size: 9px;
+  font-weight: 700;
+}
+.chat-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #ece8e0;
+}
+.chat-messages {
+  max-height: 110px;
+  margin: 0 0 8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 9px;
+  color: #464e4a;
+}
+.chat-messages .chat-empty {
+  color: #8b928e;
+  font-style: italic;
+}
+.chat-form {
+  display: flex;
+  gap: 6px;
+}
+.chat-form input {
+  flex: 1;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #dad4c8;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 9px;
+}
+.chat-form button,
+.tour-action-btn,
+.sync-node-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #d7cfc2;
+  border-radius: 6px;
+  background: #fff;
+  color: #2e3431;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chat-form button:hover,
+.tour-action-btn:hover,
+.sync-node-btn:hover:not(:disabled) {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.sync-node-btn {
+  margin-top: 10px;
+  width: 100%;
+}
+.sync-node-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tour-done-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #e8efeb;
+  color: #416457;
+  font-size: 8px;
+  font-weight: 700;
+}
+.table-tools select {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #e1dcd1;
+  border-radius: 6px;
+  background: white;
+  font-family: inherit;
+  font-size: 9px;
+  color: #3f4844;
+}

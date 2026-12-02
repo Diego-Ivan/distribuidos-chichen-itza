@@ -1,4 +1,5 @@
 import { Avatar } from './Avatar.js';
+import { Valoracion } from './Valoracion.js';
 import { Idioma, TipoParticipante, assertEnum } from './enums.js';
 import { ConflictError, ValidationError } from './errors.js';
 import * as v from './validacion.js';
@@ -25,6 +26,8 @@ export class Participante {
   #activo;
   /** Composición "posee" 1–1. @type {Avatar | null} */
   #avatar = null;
+  /** Asociación "emite" (1 — *). @type {Set<Valoracion>} */
+  #valoraciones = new Set();
 
   /**
    * @param {{ idParticipante: string, nombre: string, apellido: string, correo: string,
@@ -90,8 +93,38 @@ export class Participante {
   get version() { return this.#version; }
   get activo() { return this.#activo; }
   get avatar() { return this.#avatar; }
+  get valoraciones() { return [...this.#valoraciones]; }
+  /** Atributo derivado (/hallazgos): total de hallazgos obtenidos en sus inscripciones. */
+  get hallazgos() {
+    if (!this.#avatar) return 0;
+    return this.#avatar.inscripciones.reduce((total, ins) => total + ins.hallazgos.length, 0);
+  }
   /** Discriminador de la jerarquía; GuiaDeTurista lo redefine. */
   get tipo() { return TipoParticipante.PARTICIPANTE; }
+
+  /**
+   * Registra una valoración emitida por este participante (asociación "emite").
+   * @param {Valoracion} valoracion
+   */
+  agregarValoracion(valoracion) {
+    if (!(valoracion instanceof Valoracion) || valoracion.idParticipante !== this.#idParticipante) {
+      throw new ValidationError('ASOCIACION_INVALIDA', 'La valoración pertenece a otro participante.', 'valoracion');
+    }
+    this.#valoraciones.add(valoracion);
+  }
+
+  /**
+   * Suma puntos de experiencia y recalcula el nivel (1000 puntos por nivel, mínimo 1).
+   * @param {number} puntos
+   */
+  sumarPuntos(puntos) {
+    const ganados = v.entero(puntos, 'puntos', { min: 0 });
+    if (ganados === 0) return;
+    this.#puntos += ganados;
+    const nivelCalculado = Math.floor(this.#puntos / 1000) + 1;
+    if (nivelCalculado > this.#nivel) this.#nivel = nivelCalculado;
+    this.#version++;
+  }
 
   /**
    * Vincula el avatar compuesto. Sólo puede hacerse una vez y con un avatar
