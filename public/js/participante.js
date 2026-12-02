@@ -28,6 +28,151 @@ $(function () {
     tourSeleccionado: null,
     peticionCatalogo: 0,
     recorrido: null,
+    visor: {
+      idZona: 1,
+      indice: 0,
+      modo: 'foto',
+      narrando: false,
+      inicializado: false,
+      hallazgosRegistrados: new Set(),
+    },
+  };
+
+  /**
+   * Catálogo multimedia real por zona arqueológica de Chichén Itzá.
+   * Cada zona tiene múltiples vistas fotográficas navegables al hacer clic,
+   * hotspots interactivos y un recorrido en Video 360° embebido.
+   */
+  const VIDEO_CHICHEN_360 = 'https://www.youtube.com/embed/zJCrrTk-dLQ?autoplay=1&rel=0';
+
+  const ESCENAS_ZONA = {
+    1: {
+      nombre: 'El Castillo',
+      videoUrl: VIDEO_CHICHEN_360,
+      videoTitulo: 'Inside Chichén Itzá — Recorrido 360° (National Geographic)',
+      vistas: [
+        {
+          imagen: 'https://images.unsplash.com/photo-1676381514993-7a9885e81b11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=88&w=1600',
+          etiqueta: 'Templo de Kukulcán',
+          categoria: 'ARQUITECTURA SAGRADA',
+          titulo: 'Templo de Kukulcán (El Castillo)',
+          texto: 'La pirámide cuenta con 91 escalones por cada uno de sus cuatro lados más la plataforma superior: exactamente 365 escalones, uno por cada día del año solar.',
+          pie: 'Haz clic en la imagen o en las miniaturas para cambiar de ángulo.',
+          puntos: 50,
+        },
+        {
+          imagen: 'https://upload.wikimedia.org/wikipedia/commons/c/ca/Chichen_Itza_%272010_07.jpg',
+          etiqueta: 'La serpiente emplumada',
+          categoria: 'SÍMBOLO SAGRADO',
+          titulo: 'Cabeza de Kukulcán en la escalinata norte',
+          texto: 'En cada equinoccio de primavera y otoño, siete triángulos de luz solar proyectados sobre la alfarda forman el cuerpo ondulante de Kukulcán descendiendo hacia esta cabeza tallada en piedra.',
+          pie: 'Detalle de la base norte de la pirámide. Haz clic para continuar al observatorio.',
+          puntos: 75,
+        },
+        {
+          imagen: 'https://upload.wikimedia.org/wikipedia/commons/9/90/Chichen_Itza%2C_Observatory_El_Caracol_-_panoramio.jpg',
+          etiqueta: 'Orientación astronómica',
+          categoria: 'ASTRONOMÍA MAYA',
+          titulo: 'Observatorio El Caracol y alineación celeste',
+          texto: 'Los edificios de la Gran Nivelación funcionan como un calendario de piedra. Desde El Caracol, los astrónomos mayas registraban los ciclos de Venus y los solsticios con precisión asombrosa.',
+          pie: 'Vista del observatorio circular. Haz clic para volver a la panorámica de El Castillo.',
+          puntos: 60,
+        },
+      ],
+    },
+    2: {
+      nombre: 'Gran Juego de Pelota',
+      videoUrl: VIDEO_CHICHEN_360,
+      videoTitulo: 'Recorrido 360° — Gran Juego de Pelota de Chichén Itzá',
+      vistas: [
+        {
+          imagen: 'https://upload.wikimedia.org/wikipedia/commons/b/b7/Great_Ball_Court_Chichen_Itza_03_2011_1425.jpg',
+          etiqueta: 'Cancha ceremonial',
+          categoria: 'RITUAL MESOAMERICANO',
+          titulo: 'El Gran Juego de Pelota (Pok ta Pok)',
+          texto: 'Con 168 metros de longitud, es la cancha más grande de Mesoamérica. Su diseño acústico permite escuchar un susurro de un extremo al otro con total claridad.',
+          pie: 'Haz clic en la imagen para acercarte a los relieves tallados en los muros.',
+          puntos: 60,
+        },
+        {
+          imagen: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Warriors_relief_carving_Great_Ball_Court_Chichen_Chichen_Itza_03_2011_1425.jpg',
+          etiqueta: 'Relieves de los jugadores',
+          categoria: 'ICONOGRAFÍA MAYA',
+          titulo: 'Relieves ceremoniales en el muro inferior',
+          texto: 'Los paneles esculpidos muestran procesiones de jugadores ataviados con protectores de cadera y penachos, narrando el profundo significado cosmológico del juego.',
+          pie: 'Detalle escultórico del muro. Haz clic para ver la perspectiva general del recinto.',
+          puntos: 75,
+        },
+        {
+          imagen: 'https://images.unsplash.com/photo-1668536842498-a3e78b98af72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=85&w=1400',
+          etiqueta: 'Conexión con la Gran Nivelación',
+          categoria: 'URBANISMO MAYA',
+          titulo: 'Eje visual hacia el Templo de Kukulcán',
+          texto: 'La cancha se integra directamente a la gran plaza ceremonial, vinculando los rituales deportivos con los ciclos agrícolas y la autoridad de la ciudad.',
+          pie: 'Perspectiva hacia la plaza principal. Haz clic para volver a la cancha.',
+          puntos: 50,
+        },
+      ],
+    },
+    3: {
+      nombre: 'Templo de los Guerreros',
+      videoUrl: VIDEO_CHICHEN_360,
+      videoTitulo: 'Recorrido 360° — Templo de los Guerreros y Mil Columnas',
+      vistas: [
+        {
+          imagen: 'https://upload.wikimedia.org/wikipedia/commons/d/d8/Temple_of_Warriors_Chichen_Itza_Yucatan_2023.jpg',
+          etiqueta: 'Fachada y Chac Mool',
+          categoria: 'ARQUITECTURA MONUMENTAL',
+          titulo: 'Templo de los Guerreros',
+          texto: 'Este templo escalonado combina tradición maya y tolteca. En su cima descansa la célebre escultura de Chac Mool, flanqueada por serpientes emplumadas que sostienen el dintel.',
+          pie: 'Haz clic en la imagen para explorar el bosque de las Mil Columnas.',
+          puntos: 60,
+        },
+        {
+          imagen: 'https://images.unsplash.com/photo-1711234383890-b00b08d3538c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1400',
+          etiqueta: 'Grupo de las Mil Columnas',
+          categoria: 'COMPLEJO CEREMONIAL',
+          titulo: 'Plaza de las Mil Columnas',
+          texto: 'Cientos de columnas talladas sostenían vastos techos de madera y estuco donde se realizaban reuniones, mercados rituales y asambleas de guerreros.',
+          pie: 'Haz clic para contemplar la vista hacia el horizonte de Chichén Itzá.',
+          puntos: 70,
+        },
+        {
+          imagen: 'https://images.unsplash.com/photo-1668536842498-a3e78b98af72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=85&w=1400',
+          etiqueta: 'Vista de la acrópolis',
+          categoria: 'HISTORIA',
+          titulo: 'Horizonte arquitectónico de la ciudad',
+          texto: 'Desde los niveles superiores del Templo de los Guerreros se domina toda la Gran Nivelación, evidenciando la planificación monumental del periodo Posclásico.',
+          pie: 'Haz clic para regresar a la fachada principal del templo.',
+          puntos: 50,
+        },
+      ],
+    },
+    4: {
+      nombre: 'Cenote Sagrado',
+      videoUrl: VIDEO_CHICHEN_360,
+      videoTitulo: 'Recorrido 360° — Cenote Sagrado de Chichén Itzá',
+      vistas: [
+        {
+          imagen: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Sacred_Cenote_Chichen_Itza_02.JPG/1280px-Sacred_Cenote_Chichen_Itza_02.JPG',
+          etiqueta: 'Espejo de agua sagrado',
+          categoria: 'NATURALEZA Y COSMOVISIÓN',
+          titulo: 'El Cenote Sagrado (Dzonot)',
+          texto: 'Con 60 metros de diámetro y paredes de roca caliza de 22 metros, el Cenote Sagrado era considerado un portal hacia el inframundo y santuario de Chaac, dios de la lluvia.',
+          pie: 'Haz clic en la imagen para explorar el entorno selvático de Yucatán.',
+          puntos: 65,
+        },
+        {
+          imagen: 'https://images.unsplash.com/photo-1567855613099-5d5bf3b8457c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1400',
+          etiqueta: 'Selva y aguas subterráneas',
+          categoria: 'ECOSISTEMA KÁRSTICO',
+          titulo: 'Red de ríos subterráneos de Yucatán',
+          texto: 'Los cenotes se conectan a través de cavernas inundadas bajo la península. En sus profundidades se hallaron ofrendas de jade, oro, copal y cerámica provenientes de toda Mesoamérica.',
+          pie: 'Haz clic para volver al mirador principal del Cenote Sagrado.',
+          puntos: 75,
+        },
+      ],
+    },
   };
 
   const $catalogo = $('#catalogo');
@@ -607,6 +752,7 @@ $(function () {
               : 'Pendiente';
       $ruta.append(
         $('<li>')
+          .attr({ 'data-zona-id': String(p.zona.idZona), title: 'Haz clic para ver la galería de ' + p.zona.nombre })
           .toggleClass('complete', completada)
           .toggleClass('current', enCurso)
           .attr('aria-current', enCurso ? 'step' : null)
@@ -614,6 +760,13 @@ $(function () {
           .append($('<span>').append($('<b>').text(p.zona.nombre), $('<small>').text(etiqueta))),
       );
     });
+
+    // En la carga inicial sincroniza el visor con la zona de la parada actual
+    if (!estado.visor.inicializado) {
+      estado.visor.inicializado = true;
+      if (paradaActualObj) seleccionarZonaVisor(paradaActualObj.zona.idZona, 0);
+      else pintarVisor();
+    }
 
     $siguiente.prop('hidden', false).removeAttr('aria-busy');
     if (siguiente) {
@@ -673,14 +826,243 @@ $(function () {
       });
   });
 
+  // ── Visor interactivo del recorrido (Fotos clicables, Miniaturas, Video 360° y Audio) ──
+
+  const $visor = $('#visor-tour');
+  const $imgEscena = $('#escena-imagen');
+  const $videoWrap = $('#escena-video');
+  const $iframe = $('#escena-iframe');
+  const $miniaturas = $('#escena-miniaturas');
+  const $subtitulos = $('#subtitulos-narracion');
+  const $btnAudio = $('#btn-escuchar-relato');
+  const $btnHallazgo = $('[data-accion="hallazgo"]');
+
+  function detenerNarracion() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    estado.visor.narrando = false;
+    $btnAudio.html('Escuchar relato <span>▶</span>');
+    $subtitulos.prop('hidden', true).text('');
+  }
+
+  function obtenerEscena(idZona) {
+    return ESCENAS_ZONA[idZona] || ESCENAS_ZONA[1];
+  }
+
+  function pintarVisor() {
+    const escena = obtenerEscena(estado.visor.idZona);
+    const vistas = escena.vistas;
+    const idx = ((estado.visor.indice % vistas.length) + vistas.length) % vistas.length;
+    estado.visor.indice = idx;
+    const vista = vistas[idx];
+    const esVideo = estado.visor.modo === 'video';
+
+    $visor.toggleClass('is-video', esVideo);
+    $('[data-modo-visor]').each(function () {
+      $(this).toggleClass('is-active', $(this).attr('data-modo-visor') === estado.visor.modo);
+    });
+
+    if (esVideo) {
+      detenerNarracion();
+      $imgEscena.prop('hidden', true);
+      $videoWrap.prop('hidden', false);
+      if ($iframe.attr('src') !== escena.videoUrl) {
+        $iframe.attr('src', escena.videoUrl);
+      }
+      $('#escena-etiqueta').text(escena.nombre.toUpperCase() + ' · VIDEO 360°');
+      $('#escena-titulo-pie').text(escena.videoTitulo);
+      $('#escena-desc-pie').text('Arrastra dentro del video para mirar en 360° o vuelve a «Fotos» para los puntos de detalle.');
+    } else {
+      $videoWrap.prop('hidden', true);
+      if ($iframe.attr('src')) $iframe.attr('src', '');
+      $imgEscena
+        .prop('hidden', false)
+        .removeClass('is-entering')
+        .attr({ src: vista.imagen, alt: vista.titulo });
+      // Dispara transición suave al cambiar de foto
+      void $imgEscena[0].offsetWidth;
+      $imgEscena.addClass('is-entering');
+
+      $('#escena-etiqueta').text(
+        escena.nombre.toUpperCase() + ' · VISTA ' + (idx + 1) + ' DE ' + vistas.length,
+      );
+      $('#escena-titulo-pie').text(vista.etiqueta);
+      $('#escena-desc-pie').text(vista.pie);
+    }
+
+    // Tira de miniaturas (fotos + acceso directo a Video 360°)
+    $miniaturas.empty();
+    vistas.forEach(function (v, i) {
+      const activo = !esVideo && i === idx;
+      $miniaturas.append(
+        $('<button type="button" class="filmstrip-item" role="listitem">')
+          .toggleClass('is-active', activo)
+          .attr('data-vista-idx', String(i))
+          .append(
+            $('<img>').attr({ src: v.imagen, alt: v.etiqueta, loading: 'lazy' }),
+            $('<span>').text(v.etiqueta),
+          ),
+      );
+    });
+    $miniaturas.append(
+      $('<button type="button" class="filmstrip-item is-video-thumb" role="listitem">')
+        .toggleClass('is-active', esVideo)
+        .attr('data-modo-visor', 'video')
+        .append($('<div class="video-thumb-badge">').text('▶ 360°'), $('<span>').text('Video inmersivo')),
+    );
+
+    // Tarjeta de descubrimiento sincronizada
+    $('#descubrimiento-num').text(String(idx + 1).padStart(2, '0'));
+    $('#descubrimiento-categoria').text(vista.categoria);
+    $('#descubrimiento-titulo').text(vista.titulo);
+    $('#descubrimiento-texto').text(vista.texto);
+
+    const claveHallazgo = estado.visor.idZona + '-' + idx;
+    const yaRegistrado = estado.visor.hallazgosRegistrados.has(claveHallazgo);
+    $btnHallazgo
+      .attr('data-puntos', String(vista.puntos))
+      .prop('disabled', yaRegistrado)
+      .text(yaRegistrado ? 'Hallazgo registrado ✓' : 'Registrar hallazgo (+' + vista.puntos + ' pts)');
+
+    // Sincronizar pins del mapa
+    $('[data-mapa-zona]').each(function () {
+      const activa = Number($(this).attr('data-mapa-zona')) === estado.visor.idZona;
+      $(this).toggleClass('is-active', activa);
+    });
+    $('#mapa-paso').text('Vista ' + (idx + 1) + ' de ' + vistas.length);
+  }
+
+  function seleccionarZonaVisor(idZona, indice) {
+    detenerNarracion();
+    estado.visor.idZona = ESCENAS_ZONA[idZona] ? idZona : 1;
+    estado.visor.indice = indice || 0;
+    estado.visor.modo = 'foto';
+    pintarVisor();
+  }
+
+  // Clic directo sobre la imagen → avanza a la siguiente fotografía del monumento
+  $imgEscena.on('click', function () {
+    detenerNarracion();
+    estado.visor.indice += 1;
+    pintarVisor();
+  });
+
+  $('#btn-escena-anterior').on('click', function () {
+    detenerNarracion();
+    estado.visor.modo = 'foto';
+    estado.visor.indice -= 1;
+    pintarVisor();
+  });
+
+  $('#btn-escena-siguiente').on('click', function () {
+    detenerNarracion();
+    estado.visor.modo = 'foto';
+    estado.visor.indice += 1;
+    pintarVisor();
+  });
+
+  $visor.on('click', '[data-modo-visor]', function () {
+    estado.visor.modo = $(this).attr('data-modo-visor');
+    pintarVisor();
+  });
+
+  $miniaturas.on('click', '[data-modo-visor="video"]', function () {
+    estado.visor.modo = 'video';
+    pintarVisor();
+  });
+
+  $miniaturas.on('click', '[data-vista-idx]', function () {
+    detenerNarracion();
+    estado.visor.modo = 'foto';
+    estado.visor.indice = Number($(this).attr('data-vista-idx'));
+    pintarVisor();
+  });
+
+  $('[data-mapa-zona]').on('click', function () {
+    const idZona = Number($(this).attr('data-mapa-zona'));
+    seleccionarZonaVisor(idZona, 0);
+    mensajeRuta('Explorando vistas de ' + obtenerEscena(idZona).nombre + '.');
+  });
+
+  // Clic en las paradas de la ruta inferior para previsualizar cualquier parada de la ruta
+  $('#ruta-paradas').on('click', 'li[data-zona-id]', function () {
+    const idZona = Number($(this).attr('data-zona-id'));
+    seleccionarZonaVisor(idZona, 0);
+    mensajeRuta('Viendo galería de ' + obtenerEscena(idZona).nombre + '.');
+  });
+
+  // Clic en la foto del hero de inicio → entra directo al recorrido interactivo
+  $('#hero-recorrido').on('click', 'img', function () {
+    if (estado.recorrido) $('#v-experiencia').prop('checked', true).trigger('change');
+  });
+
+  // Pantalla completa en el visor
+  $('#btn-pantalla-completa').on('click', function () {
+    const el = $visor[0];
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(function () {});
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  });
+
+  // Narración en voz alta (Web Speech API) + subtítulos automáticos
+  $btnAudio.on('click', function () {
+    if (estado.visor.narrando) {
+      detenerNarracion();
+      return;
+    }
+    const escena = obtenerEscena(estado.visor.idZona);
+    const vista = escena.vistas[estado.visor.indice];
+    const texto = vista.titulo + '. ' + vista.texto;
+
+    if (estado.participante?.subtitulosActivos || !('speechSynthesis' in window)) {
+      $subtitulos.text(texto).prop('hidden', false);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const voz = new SpeechSynthesisUtterance(texto);
+      voz.lang = estado.participante?.idioma === 'en' ? 'en-US' : 'es-MX';
+      voz.rate = 1;
+      voz.onend = detenerNarracion;
+      voz.onerror = detenerNarracion;
+      estado.visor.narrando = true;
+      $btnAudio.html('Detener relato <span>■</span>');
+      $subtitulos.text(texto).prop('hidden', false);
+      window.speechSynthesis.speak(voz);
+    }
+  });
+
+  // Teclas ← y → para recorrer las vistas cuando estás en el tour en vivo
+  $(document).on('keydown', function (e) {
+    if (!$('#v-experiencia').is(':checked')) return;
+    if ($(e.target).is('input, textarea, select')) return;
+    if (e.key === 'ArrowRight') $('#btn-escena-siguiente').trigger('click');
+    else if (e.key === 'ArrowLeft') $('#btn-escena-anterior').trigger('click');
+  });
+
+  // Al volver al portal, detiene audio y video en reproducción
+  $('input[name="vista"]').on('change', function () {
+    if (!$('#v-experiencia').is(':checked')) {
+      detenerNarracion();
+      if ($iframe.attr('src')) {
+        $iframe.attr('src', '');
+        estado.visor.modo = 'foto';
+        pintarVisor();
+      }
+    }
+  });
+
   $('[data-accion="hallazgo"]').on('click', function () {
     const recorrido = estado.recorrido;
     if (!recorrido) return mensajeRuta('Necesitas un tour en vivo para registrar hallazgos.', true);
     const $btn = $(this).prop('disabled', true);
     const puntos = Number($btn.attr('data-puntos') || 50);
+    const clave = estado.visor.idZona + '-' + estado.visor.indice;
 
     RutaApi.post('/api/tours/' + encodeURIComponent(recorrido.tour.idTour) + '/hallazgos', { puntosOtorgados: puntos })
       .then(function (r) {
+        estado.visor.hallazgosRegistrados.add(clave);
         estado.participante.puntos = r.puntos;
         estado.participante.nivel = r.nivel;
         pintarCuenta(estado.participante);
@@ -720,6 +1102,7 @@ $(function () {
         const llegada = r.recorrido.tour.paradas.find(function (p) {
           return p.orden === r.recorrido.inscripcion.paradaActual;
         });
+        if (llegada) seleccionarZonaVisor(llegada.zona.idZona, 0);
         mensajeRuta(
           r.recorrido.siguiente
             ? 'Llegaste a ' + llegada.zona.nombre + '.'
@@ -750,6 +1133,7 @@ $(function () {
     cargarReservas();
     cargarRecorrido();
     cargarEstadisticas();
+    pintarVisor();
 
     // Actualización periódica en tiempo real mientras la pestaña esté visible.
     setInterval(function () {

@@ -338,75 +338,60 @@
             </div>
           </div>
 
-          <input class="tour-point-switch" type="radio" name="punto-tour" id="p-castillo" checked />
-          <input class="tour-point-switch" type="radio" name="punto-tour" id="p-observatorio" />
-          <input class="tour-point-switch" type="radio" name="punto-tour" id="p-serpiente" />
-
           <div class="experience-layout">
             <div class="immersive-column">
-              <article class="interactive-photo">
+              <article class="interactive-photo" id="visor-tour">
                 <img
+                  id="escena-imagen"
                   src="https://images.unsplash.com/photo-1676381514993-7a9885e81b11?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=88&w=1600"
                   alt="Vista interactiva de la pirámide de Kukulcán"
+                  title="Haz clic para avanzar a la siguiente vista"
                 />
+                <div class="video-stage" id="escena-video" hidden>
+                  <iframe
+                    id="escena-iframe"
+                    title="Recorrido virtual 360° de Chichén Itzá"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; xr-spatial-tracking"
+                    allowfullscreen
+                  ></iframe>
+                </div>
                 <div class="photo-shade"></div>
                 <div class="photo-top">
-                  <span><i></i>EL CASTILLO · VISTA 360°</span>
-                  <span>3 puntos por descubrir</span>
+                  <span><i></i><b id="escena-etiqueta">EL CASTILLO · VISTA 1 DE 3</b></span>
+                  <div class="viewer-controls">
+                    <button type="button" class="viewer-pill is-active" data-modo-visor="foto">Fotos</button>
+                    <button type="button" class="viewer-pill" data-modo-visor="video">▶ Video 360°</button>
+                    <button type="button" class="viewer-pill" id="btn-pantalla-completa" aria-label="Pantalla completa" title="Pantalla completa">⤢</button>
+                  </div>
                 </div>
-                <label class="hotspot hs-castillo" for="p-castillo">
-                  <i>+</i><span>Templo de Kukulcán</span>
-                </label>
-                <label class="hotspot hs-observatorio" for="p-observatorio">
-                  <i>+</i><span>Orientación astronómica</span>
-                </label>
-                <label class="hotspot hs-serpiente" for="p-serpiente">
-                  <i>+</i><span>La serpiente emplumada</span>
-                </label>
-                <div class="photo-instruction">
+                <button type="button" class="scene-nav scene-prev" id="btn-escena-anterior" aria-label="Vista anterior">‹</button>
+                <button type="button" class="scene-nav scene-next" id="btn-escena-siguiente" aria-label="Siguiente vista">›</button>
+                <div class="subtitles-bar" id="subtitulos-narracion" aria-live="polite" hidden></div>
+                <div class="photo-instruction" id="escena-pie">
                   <svg><use href="#i-eye" /></svg>
                   <p>
-                    <b>Explora la escena</b
-                    ><span>Selecciona los puntos para descubrir su historia.</span>
+                    <b id="escena-titulo-pie">Explora la escena</b>
+                    <span id="escena-desc-pie">Haz clic en la imagen, usa las flechas o cambia a Video 360°.</span>
                   </p>
                 </div>
               </article>
 
-              <article class="discovery-card castillo-detail">
-                <span class="discovery-number">01</span>
+              <div class="scene-filmstrip" id="escena-miniaturas" role="list" aria-label="Vistas disponibles de esta parada"></div>
+
+              <article class="discovery-card is-visible" id="tarjeta-descubrimiento">
+                <span class="discovery-number" id="descubrimiento-num">01</span>
                 <div>
-                  <small>DESCUBRIMIENTO</small>
-                  <h3>Templo de Kukulcán</h3>
-                  <p>
+                  <small id="descubrimiento-categoria">DESCUBRIMIENTO</small>
+                  <h3 id="descubrimiento-titulo">Templo de Kukulcán</h3>
+                  <p id="descubrimiento-texto">
                     La pirámide cuenta con 365 escalones, uno por cada día del año solar. Su diseño
                     revela el profundo conocimiento matemático de los mayas.
                   </p>
                 </div>
-                <button type="button" data-accion="hallazgo" data-puntos="50">Registrar hallazgo (+50 pts)</button>
-              </article>
-              <article class="discovery-card observatorio-detail">
-                <span class="discovery-number">02</span>
-                <div>
-                  <small>ASTRONOMÍA MAYA</small>
-                  <h3>Una brújula de piedra</h3>
-                  <p>
-                    La estructura está alineada con eventos astronómicos. Durante los equinoccios,
-                    la luz y la sombra crean un extraordinario fenómeno visual.
-                  </p>
+                <div class="discovery-actions">
+                  <button type="button" id="btn-escuchar-relato">Escuchar relato <span>▶</span></button>
+                  <button type="button" class="btn-hallazgo" data-accion="hallazgo" data-puntos="50">Registrar hallazgo (+50 pts)</button>
                 </div>
-                <button type="button" data-accion="hallazgo" data-puntos="60">Registrar hallazgo (+60 pts)</button>
-              </article>
-              <article class="discovery-card serpiente-detail">
-                <span class="discovery-number">03</span>
-                <div>
-                  <small>SÍMBOLO SAGRADO</small>
-                  <h3>El descenso de Kukulcán</h3>
-                  <p>
-                    En el equinoccio, siete triángulos de luz forman el cuerpo de una serpiente que
-                    parece descender hacia la cabeza tallada en la base.
-                  </p>
-                </div>
-                <button type="button" data-accion="hallazgo" data-puntos="75">Registrar hallazgo (+75 pts)</button>
               </article>
             </div>
 
@@ -417,7 +402,7 @@
                     <small>MAPA DEL RECORRIDO</small>
                     <h3>Tu ubicación</h3>
                   </div>
-                  <span>2 de 4</span>
+                  <span id="mapa-paso">1 de 3</span>
                 </div>
                 <div class="map-canvas">
                   <svg viewBox="0 0 360 250" aria-label="Mapa del recorrido del tour">
@@ -454,20 +439,14 @@
                     <circle cx="239" cy="83" r="6" />
                     <circle cx="343" cy="28" r="6" />
                   </svg>
-                  <label class="map-pin pin-you" for="p-castillo"
-                    ><i></i><span>Estás aquí</span></label
-                  >
-                  <label class="map-pin pin-court" for="p-observatorio"
-                    ><i></i><span>Juego de Pelota</span></label
-                  >
-                  <label class="map-pin pin-temple" for="p-serpiente"
-                    ><i></i><span>Templo de Guerreros</span></label
-                  >
+                  <button type="button" class="map-pin pin-you" data-mapa-zona="1"><i></i><span>El Castillo</span></button>
+                  <button type="button" class="map-pin pin-court" data-mapa-zona="3"><i></i><span>Templo de Guerreros</span></button>
+                  <button type="button" class="map-pin pin-temple" data-mapa-zona="2"><i></i><span>Juego de Pelota</span></button>
                   <span class="map-start">INICIO</span><span class="map-end">FINAL</span>
                 </div>
                 <div class="map-legend">
-                  <span><i class="current"></i>Tu ubicación</span
-                  ><span><i></i>Próximas paradas</span>
+                  <span><i class="current"></i>Vista actual</span>
+                  <span><i></i>Haz clic en un punto para explorar</span>
                 </div>
               </article>
 
