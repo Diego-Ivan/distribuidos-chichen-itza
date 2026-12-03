@@ -388,6 +388,19 @@
         <label
           >Correo electrónico<input type="email" name="correo" placeholder="nombre@ejemplo.com" required
         /></label>
+        <label
+          >Contraseña inicial<input
+            type="password"
+            name="password"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            aria-describedby="password-inicial-ayuda"
+            required
+          /><small class="field-hint" id="password-inicial-ayuda"
+            >Mínimo 8 caracteres. Compártela con el participante por un canal seguro.</small
+          ></label
+        >
         <div class="field-row">
           <label
             >Rol del avatar<select name="rol">

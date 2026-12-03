@@ -14,9 +14,7 @@ import * as participanteRepo from '../repo/participanteRepo.js';
 import * as tourRepo from '../repo/tourRepo.js';
 import * as zonaRepo from '../repo/zonaRepo.js';
 import { hashPassword } from '../security/password.js';
-import { obtenerCuentaActiva } from './authService.js';
-
-const PASSWORD_INICIAL_ADMIN = 'RutaSagrada2026';
+import { obtenerCuentaActiva, validarPassword } from './authService.js';
 
 /**
  * Carga la cuenta del guía en sesión desde D1 y valida que siga activa y sea GuiaDeTurista.
@@ -124,12 +122,8 @@ export async function crearParticipante(db, sesion, datos) {
     zonaNombre = zona.nombre;
   }
 
-  const password = datos.password !== undefined && datos.password !== ''
-    ? String(datos.password)
-    : PASSWORD_INICIAL_ADMIN;
-  if (password.length < 8 || password.length > 128) {
-    throw new ValidationError('PASSWORD_DEBIL', 'La contraseña debe tener entre 8 y 128 caracteres.', 'password');
-  }
+  // Sin contraseña por defecto: el guía asigna una inicial y se la comunica al participante.
+  const password = validarPassword(datos.password);
 
   await participanteRepo.crear(db, nuevo, await hashPassword(password), { idZona });
   return { ...nuevo.toJSON(), idZona, zonaNombre };

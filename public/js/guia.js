@@ -287,6 +287,7 @@ $(function () {
       nombre: $formNuevoPart.find('[name="nombre"]').val(),
       apellido: $formNuevoPart.find('[name="apellido"]').val(),
       correo: $formNuevoPart.find('[name="correo"]').val(),
+      password: $formNuevoPart.find('[name="password"]').val(),
       rol: $formNuevoPart.find('[name="rol"]').val(),
       idZona: idZonaVal ? Number(idZonaVal) : null,
     })

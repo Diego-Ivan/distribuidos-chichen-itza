@@ -59,7 +59,8 @@ Requisitos: Node 22 o superior.
 ```sh
 npm install
 cp .dev.vars.example .dev.vars        # y pon un JWT_SECRET aleatorio de 32+ caracteres
-npm run db:migrate:local               # crea el esquema y carga los datos de ejemplo
+npm run db:migrate:local               # crea el esquema y la red de nodos
+npm run db:seed:local                  # carga zonas, tours y cuentas de ejemplo (sólo local)
 npm run dev                            # http://localhost:8787
 npm test                               # 61 pruebas de modelo e integración (Vitest + workerd)
 ```
@@ -68,6 +69,9 @@ npm test                               # 61 pruebas de modelo e integración (Vi
 
 ### Cuentas de ejemplo (contraseña `RutaSagrada2026`)
 
+Las crea `seed/datos-ejemplo.sql`, que no es una migración para que nunca llegue a la base remota:
+su contraseña es pública. No lo ejecutes con `--remote`.
+
 | Correo | Tipo |
 |---|---|
 | `sofia.ramirez@rutasagrada.mx` | Guía (principal) |
@@ -75,7 +79,7 @@ npm test                               # 61 pruebas de modelo e integración (Vi
 | `diego.morales@rutasagrada.mx` | Guía |
 | `alex.morgan@ejemplo.com` | Participante |
 
-El autorregistro crea únicamente cuentas de participante; las cuentas de guía se gestionan desde el panel administrativo por un guía principal.
+El autorregistro crea únicamente cuentas de participante; las cuentas de guía se gestionan desde el panel administrativo por un guía principal, que asigna a cada cuenta nueva una contraseña inicial (no hay contraseña por defecto).
 
 ## API
 
@@ -106,7 +110,7 @@ El autorregistro crea únicamente cuentas de participante; las cuentas de guía 
 |---|---|
 | `GET /api/admin/resumen` | KPIs operativos en tiempo real, tour en vivo, estado de la red y guía destacado. |
 | `GET /api/admin/participantes?q=&rol=` | Lista participantes activos con rol de avatar, zona actual y estado de conexión. |
-| `POST /api/admin/participantes` | Da de alta un participante/guía y su avatar con rol y zona inicial. |
+| `POST /api/admin/participantes` | Da de alta un participante/guía y su avatar con rol, zona inicial y `password` inicial (obligatoria, 8–128 caracteres). |
 | `PATCH /api/admin/participantes/:id` | Modifica datos personales, rol del avatar (RBAC) y/o zona actual. |
 | `DELETE /api/admin/participantes/:id` | Baja lógica de la cuenta y desconexión de su avatar (impide auto-baja). |
 | `GET /api/admin/zonas` | Lista todas las zonas geográficas con su ocupación actual de avatares. |
@@ -128,6 +132,17 @@ npx wrangler d1 create chichen-itza-db         # agrega el database_id que devue
 npm run db:migrate:remote
 npx wrangler secret put JWT_SECRET
 npm run deploy
+```
+
+La base remota empieza sin cuentas. Para crear el primer guía principal, regístrate en el sitio
+y promueve esa cuenta (los demás guías se dan de alta después desde el panel administrativo):
+
+```sh
+npx wrangler d1 execute chichen-itza-db --remote --command "
+  UPDATE participante SET tipo = 'GUIA', especialidad = 'Guía principal', tours_realizados = 0
+    WHERE correo = 'tu-correo@ejemplo.com';
+  UPDATE avatar SET rol = 'GUIA_PRINCIPAL'
+    WHERE id_participante = (SELECT id_participante FROM participante WHERE correo = 'tu-correo@ejemplo.com');"
 ```
 
 ## Alcance actual

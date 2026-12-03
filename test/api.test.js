@@ -529,12 +529,28 @@ describe('panel administrativo del guía (/api/admin)', () => {
     expect(lista.json.participantes.length).toBeGreaterThan(0);
 
     const correo = `admin-p${Date.now()}@ejemplo.com`;
-    const creado = await api('/api/admin/participantes', {
+
+    // No hay contraseña por defecto: el guía debe asignar una.
+    const sinPassword = await api('/api/admin/participantes', {
       method: 'POST',
       cookie,
       body: { nombreCompleto: 'Lucía Méndez', correo, rol: 'FOTOGRAFO', idZona: 1 },
     });
+    expect(sinPassword.status).toBe(422);
+    expect(sinPassword.json.error).toMatchObject({ code: 'PASSWORD_DEBIL', field: 'password' });
+
+    const creado = await api('/api/admin/participantes', {
+      method: 'POST',
+      cookie,
+      body: { nombreCompleto: 'Lucía Méndez', correo, password: 'inicial-segura-1', rol: 'FOTOGRAFO', idZona: 1 },
+    });
     expect(creado.status).toBe(201);
+
+    const loginNuevo = await api('/api/auth/login', {
+      method: 'POST',
+      body: { correo, password: 'inicial-segura-1' },
+    });
+    expect(loginNuevo.status).toBe(200);
     expect(creado.json.participante.avatar.rol).toBe('FOTOGRAFO');
     expect(creado.json.participante.idZona).toBe(1);
 

@@ -11,7 +11,7 @@ import { HASH_SENUELO, hashPassword, verifyPassword } from '../security/password
 const PERFILES = Object.freeze({ participante: '/participante.html', guia: '/guia.html' });
 
 /** @param {unknown} password */
-function validarPassword(password) {
+export function validarPassword(password) {
   if (typeof password !== 'string' || password.length < 8) {
     throw new ValidationError('PASSWORD_DEBIL', 'La contraseña debe tener al menos 8 caracteres.', 'password');
   }
