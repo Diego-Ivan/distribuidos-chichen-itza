@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { requireAuth } from '../middleware/auth.js';
-import { clearSession, issueSession } from '../security/session.js';
+import { clearSession, issueSession, readSession } from '../security/session.js';
 import * as authService from '../services/authService.js';
 import { leerJson } from './json.js';
 
@@ -19,12 +19,23 @@ auth.post('/login', async (c) => {
   return c.json({ participante, redirect });
 });
 
-auth.post('/logout', (c) => {
+auth.post('/logout', async (c) => {
+  const sesion = await readSession(c);
+  if (sesion) await authService.cerrarSesion(c.env.DB, sesion.sub);
   clearSession(c);
   return c.body(null, 204);
 });
 
 auth.get('/me', requireAuth, async (c) => {
   const participante = await authService.obtenerCuentaActiva(c.env.DB, c.get('sesion').sub);
+  return c.json({ participante });
+});
+
+auth.patch('/me', requireAuth, async (c) => {
+  const participante = await authService.actualizarPerfil(
+    c.env.DB,
+    c.get('sesion').sub,
+    await leerJson(c),
+  );
   return c.json({ participante });
 });

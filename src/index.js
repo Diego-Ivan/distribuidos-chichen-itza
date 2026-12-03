@@ -12,6 +12,7 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { csrf } from 'hono/csrf';
 import { DomainError } from './model/errors.js';
+import { admin } from './routes/admin.js';
 import { auth } from './routes/auth.js';
 import { me, tours } from './routes/tours.js';
 import { interaccion } from './routes/interaccion.js';
@@ -27,7 +28,8 @@ app.use('/api/*', async (c, next) => {
 app.route('/api/auth', auth);
 app.route('/api/tours', tours);
 app.route('/api/me', me);
-app.route('/api', interaccion);   // /api/tours/:id/valoracion  y  /api/me/estadisticas
+app.route('/api/admin', admin);
+app.route('/api', interaccion);   // /api/tours/:id/(valoracion|mensajes|hallazgos) y /api/me/estadisticas
 
 app.notFound((c) =>
   c.json({ error: { code: 'NO_ENCONTRADO', message: 'La ruta solicitada no existe.' } }, 404),

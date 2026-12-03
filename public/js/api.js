@@ -17,9 +17,9 @@
   }
 
   /**
-   * @param {'GET' | 'POST'} method
+   * @param {'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'} method
    * @param {string} url
-   * @param {object} [datos]  query string (GET) o cuerpo JSON (POST)
+   * @param {object} [datos]  query string (GET) o cuerpo JSON (POST/PATCH/PUT)
    */
   function peticion(method, url, datos) {
     return new Promise(function (resolve, reject) {
@@ -30,7 +30,9 @@
         cache: false,
         ...(method === 'GET'
           ? { data: datos }
-          : { contentType: 'application/json', data: datos === undefined ? undefined : JSON.stringify(datos) }),
+          : datos === undefined
+            ? {}
+            : { contentType: 'application/json', data: JSON.stringify(datos) }),
       })
         .done(function (respuesta) {
           resolve(respuesta);
@@ -49,6 +51,12 @@
     },
     post: function (url, cuerpo) {
       return peticion('POST', url, cuerpo);
+    },
+    patch: function (url, cuerpo) {
+      return peticion('PATCH', url, cuerpo);
+    },
+    del: function (url) {
+      return peticion('DELETE', url);
     },
 
     /**

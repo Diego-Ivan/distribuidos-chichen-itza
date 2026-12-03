@@ -20,8 +20,12 @@ export class Avatar {
   #participante;
   /** Asociación "ubicado en" (0..1). @type {import('./ZonaGeografica.js').ZonaGeografica | null} */
   #zona = null;
+  /** Asociación "sincroniza" (* — 1). @type {import('./NodoServidor.js').NodoServidor | null} */
+  #nodo = null;
   /** Asociación "participa en" a través de la clase de asociación Inscripcion. */
   #inscripciones = new Set();
+  /** Asociación "envía" (1 — *). @type {Set<import('./Mensaje.js').Mensaje>} */
+  #mensajes = new Set();
 
   /**
    * @param {{ idAvatar: string, iniciales: string, colorHex: string, rol?: string,
@@ -73,8 +77,34 @@ export class Avatar {
   get versionEstado() { return this.#versionEstado; }
   get participante() { return this.#participante; }
   get zona() { return this.#zona; }
-  /** Copia defensiva: la colección privada sólo se modifica por los métodos de la clase. */
+  get nodo() { return this.#nodo; }
+  /** Copias defensivas: las colecciones privadas sólo se modifican por los métodos de la clase. */
   get inscripciones() { return [...this.#inscripciones]; }
+  get mensajes() { return [...this.#mensajes]; }
+
+  /**
+   * Asigna (o retira, con null) el nodo servidor que sincroniza este avatar,
+   * manteniendo la consistencia en ambos extremos de la asociación "sincroniza".
+   * @param {import('./NodoServidor.js').NodoServidor | null} nodo
+   */
+  asignarNodo(nodo) {
+    if (this.#nodo === nodo) return;
+    const anterior = this.#nodo;
+    this.#nodo = nodo;
+    anterior?.retirarAvatar(this);
+    nodo?.registrarAvatar(this);
+  }
+
+  /**
+   * Registra un mensaje enviado por este avatar (asociación "envía").
+   * @param {import('./Mensaje.js').Mensaje} mensaje
+   */
+  agregarMensaje(mensaje) {
+    if (!mensaje || mensaje.avatar !== this) {
+      throw new ValidationError('ASOCIACION_INVALIDA', 'El mensaje pertenece a otro avatar.', 'mensaje');
+    }
+    this.#mensajes.add(mensaje);
+  }
 
   esGuia() {
     return this.#rol === Rol.GUIA_PRINCIPAL || this.#rol === Rol.GUIA_ASISTENTE;
@@ -83,6 +113,12 @@ export class Avatar {
   /** Cambia el rol (operación de GuiaDeTurista.asignarRol). @param {string} rol */
   cambiarRol(rol) {
     this.#rol = assertEnum(Rol, rol, 'rol');
+    this.#versionEstado++;
+  }
+
+  /** Cambia el color hexadecimal del avatar (preferencia de perfil). @param {string} colorHex */
+  cambiarColor(colorHex) {
+    this.#colorHex = v.colorHex(colorHex);
     this.#versionEstado++;
   }
 
